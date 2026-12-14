@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
+import { AssistantPanel } from "@/components/assistant-panel";
 import { useT } from "@/lib/i18n/client";
 
 const links = [
@@ -97,6 +98,7 @@ export function Shell({ name, children }: { name: string; children: ReactNode })
         </header>
         <div className="px-4 py-6 md:px-8 md:py-8">{children}</div>
       </div>
+      <AssistantPanel />
     </div>
   );
 }

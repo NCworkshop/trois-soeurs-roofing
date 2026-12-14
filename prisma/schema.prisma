@@ -172,6 +172,35 @@ model MailMessage {
   @@index([sentAt])
 }
 
+/// Organisation OpenAI key and assistant preferences. The key is AES-GCM ciphertext.
+model AiSettings {
+  id                String   @id @default("default")
+  apiKeyEnc         String   @default("")
+  keyHint           String   @default("")
+  model             String   @default("gpt-live-1.1")
+  voice             String   @default("brise")
+  responsesModel    String   @default("gpt-5.6-terra")
+  storeTranscripts  Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+}
+
+/// Written only when the transcript toggle is on. Audio is never stored.
+model AiTranscript {
+  id        String   @id @default(cuid())
+  role      String
+  text      String
+  createdAt DateTime @default(now())
+}
+
+/// A voice action waiting for spoken or on-screen confirmation.
+model AiPendingAction {
+  id          String   @id @default(cuid())
+  kind        String
+  payloadJson String
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+}
+
 enum JobType {
   ROOF_REPAIR
   REPLACEMENT

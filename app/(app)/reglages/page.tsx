@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { setLocale } from "@/app/(app)/reglages/actions";
+import { AssistantSettings } from "@/components/assistant-settings";
 import { MailSettings } from "@/components/mail-settings";
 import { PricingForm } from "@/components/pricing-form";
 import { SettingsForm } from "@/components/settings-form";
 import { getI18n } from "@/lib/i18n/server";
 import { encryptionReady, googleReady, microsoftReady } from "@/lib/mail/env";
 import { syncMailboxIfStale } from "@/lib/mail/sync";
+import { assistantPreferences } from "@/lib/assistant/secrets";
 import { mailAccountView } from "@/lib/mail/store";
 import { deferToRequest } from "@/lib/request";
 import { getSettings } from "@/lib/settings";
@@ -27,6 +29,7 @@ export default async function SettingsPage({
   await syncMailboxIfStale();
   const settings = await getSettings();
   const account = await mailAccountView();
+  const assistant = await assistantPreferences();
   const query = await searchParams;
   const notice = notices.find((item) => item === query.courriel) ?? null;
 
@@ -55,6 +58,15 @@ export default async function SettingsPage({
           </button>
         </form>
       </section>
+      <AssistantSettings
+        hint={assistant.hint}
+        source={assistant.source}
+        canStoreKey={assistant.canStoreKey}
+        model={assistant.model}
+        voice={assistant.voice}
+        responsesModel={assistant.responsesModel}
+        storeTranscripts={assistant.storeTranscripts}
+      />
       <MailSettings
         account={account}
         encryptionReady={encryptionReady()}
