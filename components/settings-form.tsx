@@ -39,23 +39,24 @@ export function SettingsForm({
       ) : null}
       <label className="block text-sm font-medium">
         {t("settings.company")}
-        <input name="name" value={company} onChange={(event) => setCompany(event.target.value)} required className={fieldClass} />
+        <input name="name" data-assistant="company-name" value={company} onChange={(event) => setCompany(event.target.value)} required className={fieldClass} />
       </label>
       <label className="block text-sm font-medium">
         {t("settings.rbq")}
-        <input name="rbqNumber" value={rbq} onChange={(event) => setRbq(event.target.value)} className={fieldClass} />
+        <input name="rbqNumber" data-assistant="company-rbq" value={rbq} onChange={(event) => setRbq(event.target.value)} className={fieldClass} />
       </label>
       <label className="block text-sm font-medium">
         {t("settings.tps")}
-        <input name="tpsNumber" value={tps} onChange={(event) => setTps(event.target.value)} className={fieldClass} />
+        <input name="tpsNumber" data-assistant="company-tps" value={tps} onChange={(event) => setTps(event.target.value)} className={fieldClass} />
       </label>
       <label className="block text-sm font-medium">
         {t("settings.tvq")}
-        <input name="tvqNumber" value={tvq} onChange={(event) => setTvq(event.target.value)} className={fieldClass} />
+        <input name="tvqNumber" data-assistant="company-tvq" value={tvq} onChange={(event) => setTvq(event.target.value)} className={fieldClass} />
       </label>
       <button
         type="submit"
         disabled={pending}
+        data-assistant="save-company"
         className="rounded-md bg-copper px-4 py-2 font-semibold text-white disabled:opacity-60"
       >
         {pending ? t("settings.saving") : t("settings.save")}

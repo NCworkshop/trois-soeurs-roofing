@@ -5,6 +5,7 @@ import {
   type AssistantVoice,
   type LiveModel,
 } from "./catalog";
+import { toolAllowed } from "./policy";
 
 export type AssistantLocale = "fr" | "en";
 
@@ -14,6 +15,7 @@ export type LiveSessionInput = {
   responsesModel?: string;
   locale: AssistantLocale;
   sdp: string;
+  role?: string;
 };
 
 const tools = [
@@ -151,6 +153,127 @@ const tools = [
       additionalProperties: false,
     },
   },
+  {
+    type: "function",
+    name: "navigate",
+    description: "Open a page of this company's dashboard. path is an app path such as /chantiers or /reglages.",
+    parameters: {
+      type: "object",
+      properties: { path: { type: "string" } },
+      required: ["path"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "focus_field",
+    description: "Scroll to and highlight a named control on the current page.",
+    parameters: {
+      type: "object",
+      properties: { target: { type: "string" } },
+      required: ["target"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "fill_field",
+    description: "Type a value into a named field on the current page.",
+    parameters: {
+      type: "object",
+      properties: { target: { type: "string" }, value: { type: "string" } },
+      required: ["target", "value"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "click_button",
+    description: "Press a named button on the current page.",
+    parameters: {
+      type: "object",
+      properties: { target: { type: "string" } },
+      required: ["target"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "punch_in",
+    description: "Punch in on a chantier the user is allowed to see.",
+    parameters: {
+      type: "object",
+      properties: { jobId: { type: "string" } },
+      required: ["jobId"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "punch_out",
+    description: "Punch out of a chantier.",
+    parameters: {
+      type: "object",
+      properties: { jobId: { type: "string" } },
+      required: ["jobId"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "log_work",
+    description: "Save a work note, and optionally a material quantity, on a chantier.",
+    parameters: {
+      type: "object",
+      properties: {
+        jobId: { type: "string" },
+        body: { type: "string" },
+        lineCode: { type: "string" },
+        customName: { type: "string" },
+        quantity: { type: "string" },
+      },
+      required: ["jobId", "body"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "create_user",
+    description: "Prepare a new employee account. Does not create it until the user taps Confirmer. Never repeat the password.",
+    parameters: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        username: { type: "string" },
+        password: { type: "string" },
+        role: { type: "string", enum: ["ADMIN", "FOREMAN", "EMPLOYEE"] },
+        hourly: { type: "string" },
+      },
+      required: ["name", "username", "password", "role", "hourly"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "set_user_active",
+    description: "Activate or deactivate an existing account. Deactivation waits for the Confirmer button.",
+    parameters: {
+      type: "object",
+      properties: { userId: { type: "string" }, active: { type: "boolean" } },
+      required: ["userId", "active"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
+    name: "export_payroll",
+    description: "Prepare the payroll CSV. The file downloads only after the user taps Confirmer.",
+    parameters: {
+      type: "object",
+      properties: { week: { type: "string", description: "Monday date YYYY-MM-DD, optional." } },
+      additionalProperties: false,
+    },
+  },
 ] as const;
 
 export function liveInstructions(locale: AssistantLocale): string {
@@ -160,8 +283,9 @@ export function liveInstructions(locale: AssistantLocale): string {
       "Speak English. Be brief. Prices are estimates from the company's settings, not market quotes, until the roofer says otherwise.",
       "When the user asks to look up a client, a job, or a total, or to draft, change, or send a quote, hand the task to the backend tools.",
       "Never say that something was saved or sent until a tool result says status confirmed.",
-      "A prepared action is not done. Ask the user to confirm on screen or to say yes. Only then call confirm_pending.",
-      "If they say no, call cancel_pending.",
+      "You can navigate, focus, fill and click the controls of the signed-in user, and you can punch, log work, draft quotes and manage accounts when a tool exists.",
+      "Sending a quote, creating a user, deactivating a user, exporting payroll, and deleting anything show a confirm card. Tell the user to tap Confirmer. Do not call confirm_pending.",
+      "If they refuse, call cancel_pending. Never repeat a password.",
     ].join(" ");
   }
 
@@ -170,8 +294,9 @@ export function liveInstructions(locale: AssistantLocale): string {
     "Parle français. Sois bref. Les prix viennent des réglages de l'entreprise. Ce ne sont pas des prix du marché tant que le couvreur ne les a pas ajustés.",
     "Quand on te demande un client, un chantier, un total, ou de préparer, modifier ou envoyer une soumission, confie la tâche aux outils.",
     "Ne dis jamais qu'une soumission est enregistrée ou envoyée tant que l'outil ne répond pas status confirmed.",
-    "Une action préparée n'est pas faite. Demande de confirmer à l'écran ou de dire oui. Seulement ensuite, appelle confirm_pending.",
-    "S'ils disent non, appelle cancel_pending.",
+    "Tu peux ouvrir les pages, remplir les champs et appuyer sur les boutons permis à la personne connectée, puis puncher, noter le travail, préparer une soumission ou gérer les comptes quand l'outil existe.",
+    "Envoyer une soumission, créer un compte, désactiver un compte, exporter la paie ou supprimer quoi que ce soit affiche une carte. Dis d'appuyer sur Confirmer. N'appelle pas confirm_pending.",
+    "S'ils refusent, appelle cancel_pending. Ne répète jamais un mot de passe.",
   ].join(" ");
 }
 
@@ -181,7 +306,8 @@ export function backendInstructions(locale: AssistantLocale): string {
       "You help a Quebec roofer. Use the tools.",
       "search_clients, search_jobs and read_quote_total are read-only.",
       "prepare_quote, prepare_adjustment and prepare_send do not save or send. They return needs_confirmation.",
-      "Call confirm_pending only after the user has clearly agreed. Call cancel_pending if they refuse.",
+      "prepare_quote, prepare_adjustment, prepare_send, create_user, deactivation and export_payroll wait for the on-screen Confirmer button. Do not call confirm_pending.",
+      "Call cancel_pending if they refuse. Never repeat a password.",
       "Pitch is x in x/12. Materials are shingle, elastomer, tpo or metal.",
       "Read totals aloud in Canadian dollars.",
     ].join(" ");
@@ -191,7 +317,8 @@ export function backendInstructions(locale: AssistantLocale): string {
     "Tu aides un couvreur du Québec. Utilise les outils.",
     "search_clients, search_jobs et read_quote_total ne modifient rien.",
     "prepare_quote, prepare_adjustment et prepare_send n'enregistrent ni n'envoient. Ils répondent needs_confirmation.",
-    "Appelle confirm_pending seulement après un oui clair. Appelle cancel_pending s'ils refusent.",
+    "prepare_quote, prepare_adjustment, prepare_send, create_user, une désactivation et export_payroll attendent le bouton Confirmer. N'appelle pas confirm_pending.",
+    "Appelle cancel_pending s'ils refusent. Ne répète jamais un mot de passe.",
     "La pente est le x de x/12. Les revêtements sont shingle, elastomer, tpo ou metal.",
     "Lis les totaux en dollars canadiens.",
   ].join(" ");
@@ -217,7 +344,9 @@ export function liveSessionBody(input: LiveSessionInput): {
         responses: {
           model: responsesModel,
           instructions: backendInstructions(input.locale),
-          tools: tools.map((tool) => ({ ...tool })),
+          tools: tools
+            .filter((tool) => tool.name !== "confirm_pending" && toolAllowed(input.role ?? "ADMIN", tool.name))
+            .map((tool) => ({ ...tool })),
           tool_choice: "auto",
         },
       },

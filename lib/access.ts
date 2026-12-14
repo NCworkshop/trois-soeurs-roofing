@@ -14,6 +14,16 @@ export async function requireAdmin() {
   return user;
 }
 
+export async function assistantApiUser() {
+  const user = await currentUser();
+
+  if (!user) {
+    return { user: null, response: NextResponse.json({ error: "auth" }, { status: 401 }) };
+  }
+
+  return { user, response: null };
+}
+
 export async function denyUnlessAdmin(): Promise<NextResponse | null> {
   const user = await currentUser();
 

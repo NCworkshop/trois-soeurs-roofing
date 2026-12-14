@@ -115,6 +115,8 @@ Réglages, section Assistant IA :
 - Choisir le modèle vocal (`gpt-live-1.1` ou `gpt-live-1`), la voix, et le modèle qui appelle les outils (`gpt-5.6-terra` par défaut, celui de l'exemple WebRTC officiel).
 - L'audio est traité par OpenAI, hors du Canada. Aucun son n'est stocké. Les transcriptions ne sont écrites que si l'option est cochée. Elle est décochée par défaut.
 
+L'assistant peut aussi ouvrir les pages, remplir un champ nommé et appuyer sur un bouton, pour la personne connectée seulement. Puncher, noter le travail et chercher un chantier partent tout de suite. Envoyer une soumission, créer un compte, désactiver un compte, exporter la paie ou supprimer quelque chose attend le bouton Confirmer. La clé reste celle enregistrée dans Réglages de cette installation.
+
 Le navigateur envoie l'offre SDP à `POST /roofer/api/assistant/session`. Le serveur l'échange contre une réponse sur `POST https://api.openai.com/v1/live/sessions`, avec la clé dans l'en-tête `Authorization` seulement. Ce n'est pas le jeton éphémère de l'API Realtime (`/v1/realtime/client_secrets`), qui vise un autre modèle. Les outils (recherche, total, préparation d'une soumission, ajustement, envoi) passent par des routes authentifiées. Rien n'est enregistré ni envoyé avant une confirmation dite ou un bouton à l'écran.
 
 Pour obtenir une clé : [platform.openai.com/api-keys](https://platform.openai.com/api-keys), créer une clé secrète du projet de cette entreprise, puis la coller dans Réglages. Elle reste dans la base de cette installation.
