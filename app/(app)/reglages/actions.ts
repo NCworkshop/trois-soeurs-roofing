@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/access";
 import { cookieSecure, requireUser } from "@/lib/auth";
 import { BASE_PATH } from "@/lib/base-path";
 import { pricingFromForm } from "@/lib/estimate/fields";
@@ -18,7 +19,7 @@ function text(formData: FormData, key: string): string {
 }
 
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
-  await requireUser();
+  await requireAdmin();
   const name = text(formData, "name");
 
   if (!name) return { error: "settings.companyRequired" };
@@ -38,7 +39,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
 }
 
 export async function savePricing(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
-  await requireUser();
+  await requireAdmin();
   const pricing = pricingFromForm(formData);
 
   if (!pricing) return { error: "settings.pricingInvalid" };
@@ -53,20 +54,18 @@ export async function savePricing(_prev: SettingsState, formData: FormData): Pro
 }
 
 export async function completeIntroTutorial(): Promise<void> {
-  await requireUser();
-  await getSettings();
-  await prisma.companySettings.update({
-    where: { id: "default" },
+  const user = await requireUser();
+  await prisma.user.update({
+    where: { id: user.id },
     data: { introTutorialSeen: true },
   });
   revalidatePath("/", "layout");
 }
 
 export async function setIntroTutorialSeen(formData: FormData): Promise<void> {
-  await requireUser();
-  await getSettings();
-  await prisma.companySettings.update({
-    where: { id: "default" },
+  const user = await requireUser();
+  await prisma.user.update({
+    where: { id: user.id },
     data: { introTutorialSeen: formData.get("seen") === "on" },
   });
   revalidatePath("/", "layout");
@@ -74,10 +73,9 @@ export async function setIntroTutorialSeen(formData: FormData): Promise<void> {
 }
 
 export async function replayIntroTutorial(): Promise<void> {
-  await requireUser();
-  await getSettings();
-  await prisma.companySettings.update({
-    where: { id: "default" },
+  const user = await requireUser();
+  await prisma.user.update({
+    where: { id: user.id },
     data: { introTutorialSeen: false },
   });
   revalidatePath("/", "layout");
@@ -85,7 +83,7 @@ export async function replayIntroTutorial(): Promise<void> {
 }
 
 export async function setLocale(formData: FormData): Promise<void> {
-  await requireUser();
+  await requireAdmin();
   const locale = parseLocale(text(formData, "locale"));
   const jar = await cookies();
 

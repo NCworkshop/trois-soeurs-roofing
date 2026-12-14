@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/access";
 import {
   calculateEstimate,
   MATERIALS,
@@ -67,7 +67,7 @@ async function measureJob(address: {
 }
 
 export async function startAutomaticQuote(formData: FormData): Promise<void> {
-  await requireUser();
+  await requireAdmin();
   const jobId = text(formData, "jobId");
   const job = await prisma.job.findUnique({
     where: { id: jobId },
@@ -107,7 +107,7 @@ export async function startAutomaticQuote(formData: FormData): Promise<void> {
 }
 
 export async function retryMeasurement(formData: FormData): Promise<void> {
-  await requireUser();
+  await requireAdmin();
   const id = text(formData, "submissionId");
   const submission = await prisma.submission.findUnique({
     where: { id },
@@ -149,7 +149,7 @@ function readRing(raw: string): Array<[number, number]> | null {
 }
 
 export async function calculateQuote(_prev: EstimateFormState, formData: FormData): Promise<EstimateFormState> {
-  await requireUser();
+  await requireAdmin();
   const id = text(formData, "submissionId");
   const submission = await prisma.submission.findUnique({ where: { id } });
 
@@ -262,7 +262,7 @@ export async function calculateQuote(_prev: EstimateFormState, formData: FormDat
 }
 
 export async function saveQuoteLines(_prev: LinesFormState, formData: FormData): Promise<LinesFormState> {
-  await requireUser();
+  await requireAdmin();
   const id = text(formData, "submissionId");
   const submission = await prisma.submission.findUnique({ where: { id } });
 

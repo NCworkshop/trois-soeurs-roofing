@@ -12,6 +12,7 @@ import { formatDateTime, formatNumber } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { jobTypeLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/access";
 import { deferToRequest } from "@/lib/request";
 import { getSettings } from "@/lib/settings";
 
@@ -34,6 +35,7 @@ export default async function QuotePage({
   searchParams: Promise<{ modifier?: string }>;
 }) {
   await deferToRequest();
+  await requireAdmin();
   const { t, locale } = await getI18n();
   const { id } = await params;
   const query = await searchParams;

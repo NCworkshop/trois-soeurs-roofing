@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/access";
 import type { MessageKey } from "@/lib/i18n";
 import { saveUploadedPhoto, MAX_PHOTOS } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
@@ -55,7 +55,7 @@ async function readPhotos(formData: FormData): Promise<{ error: MessageKey } | {
 }
 
 export async function createJobAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireUser();
+  await requireAdmin();
 
   const type = text(formData, "type");
   const priority = text(formData, "priority");

@@ -9,6 +9,7 @@ import { encryptionReady, googleReady, microsoftReady } from "@/lib/mail/env";
 import { syncMailboxIfStale } from "@/lib/mail/sync";
 import { assistantPreferences } from "@/lib/assistant/secrets";
 import { mailAccountView } from "@/lib/mail/store";
+import { requireAdmin } from "@/lib/access";
 import { deferToRequest } from "@/lib/request";
 import { getSettings } from "@/lib/settings";
 
@@ -25,6 +26,7 @@ export default async function SettingsPage({
   searchParams: Promise<{ langue?: string; courriel?: string }>;
 }) {
   await deferToRequest();
+  const user = await requireAdmin();
   const { t, locale } = await getI18n();
   await syncMailboxIfStale();
   const settings = await getSettings();
@@ -39,7 +41,7 @@ export default async function SettingsPage({
       <section className="mt-6 max-w-xl rounded-md border border-line bg-card p-4">
         <form action={setIntroTutorialSeen} className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" name="seen" defaultChecked={settings.introTutorialSeen} />
+            <input type="checkbox" name="seen" defaultChecked={user.introTutorialSeen} />
             {t("tutorial.seen")}
           </label>
           <button type="submit" className="rounded-md border border-line bg-white px-3 py-2 text-sm font-semibold">

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/access";
 import { openAiVoiceProvider } from "@/lib/assistant/openai-live";
 import { clearApiKey, resolveApiKey, saveApiKey, savePreferences } from "@/lib/assistant/secrets";
 import type { MessageKey } from "@/lib/i18n";
@@ -13,7 +13,7 @@ function text(formData: FormData, key: string): string {
 }
 
 export async function saveAssistantKey(_prev: AssistantFormState, formData: FormData): Promise<AssistantFormState> {
-  await requireUser();
+  await requireAdmin();
   const result = await saveApiKey(text(formData, "apiKey"));
 
   if (!result.ok && result.reason === "encryption") return { error: "assistant.needEncryption" };
@@ -24,13 +24,13 @@ export async function saveAssistantKey(_prev: AssistantFormState, formData: Form
 }
 
 export async function deleteAssistantKey(): Promise<void> {
-  await requireUser();
+  await requireAdmin();
   await clearApiKey();
   revalidatePath("/reglages");
 }
 
 export async function testAssistantKey(): Promise<AssistantFormState> {
-  await requireUser();
+  await requireAdmin();
   const resolved = await resolveApiKey();
 
   if (!resolved) return { error: "assistant.noKey" };
@@ -44,7 +44,7 @@ export async function testAssistantKey(): Promise<AssistantFormState> {
 }
 
 export async function saveAssistantPrefs(_prev: AssistantFormState, formData: FormData): Promise<AssistantFormState> {
-  await requireUser();
+  await requireAdmin();
   const ok = await savePreferences({
     model: text(formData, "model"),
     voice: text(formData, "voice"),

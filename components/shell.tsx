@@ -7,14 +7,28 @@ import { logoutAction } from "@/app/login/actions";
 import { AssistantPanel } from "@/components/assistant-panel";
 import { IntroTutorial } from "@/components/intro-tutorial";
 import { useT } from "@/lib/i18n/client";
+import type { MessageKey } from "@/lib/i18n";
 
 const links = [
-  { href: "/dashboard", label: "nav.dashboard" },
-  { href: "/chantiers", label: "nav.jobs" },
-  { href: "/clients", label: "nav.clients" },
-  { href: "/soumissions", label: "nav.quotes" },
-  { href: "/reglages", label: "nav.settings" },
+  { href: "/dashboard", label: "nav.dashboard", office: false },
+  { href: "/chantiers", label: "nav.jobs", office: false },
+  { href: "/clients", label: "nav.clients", office: true },
+  { href: "/soumissions", label: "nav.quotes", office: true },
+  { href: "/equipe", label: "nav.team", office: true },
+  { href: "/reglages", label: "nav.settings", office: true },
 ] as const;
+
+function roleKey(role: string): MessageKey {
+  if (role === "ADMIN") return "roles.ADMIN";
+  if (role === "FOREMAN") return "roles.FOREMAN";
+  return "roles.EMPLOYEE";
+}
+
+function audienceFor(role: string): "admin" | "foreman" | "employee" {
+  if (role === "ADMIN") return "admin";
+  if (role === "FOREMAN") return "foreman";
+  return "employee";
+}
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/dashboard") {
@@ -26,10 +40,12 @@ function isActive(pathname: string, href: string): boolean {
 
 export function Shell({
   name,
+  role,
   introTutorialSeen,
   children,
 }: {
   name: string;
+  role: string;
   introTutorialSeen: boolean;
   children: ReactNode;
 }) {
@@ -73,7 +89,7 @@ export function Shell({
           {t("landing.brand")}
         </Link>
         <nav className="mt-8 flex flex-col gap-1" aria-label={t("nav.dashboard")}>
-          {links.map((link) => {
+          {links.filter((link) => role === "ADMIN" || !link.office).map((link) => {
             const active = isActive(pathname, link.href);
             return (
               <Link
@@ -98,7 +114,10 @@ export function Shell({
           >
             {t("shell.openMenu")}
           </button>
-          <p className="ml-auto text-sm text-ink-soft">{name}</p>
+          <p className="ml-auto text-right text-sm text-ink-soft">
+            {name}
+            <span className="mt-0.5 block text-xs">{t(roleKey(role))}</span>
+          </p>
           <form action={logoutAction}>
             <button type="submit" className="text-sm font-semibold text-copper underline-offset-4 hover:underline">
               {t("shell.logout")}
@@ -107,8 +126,8 @@ export function Shell({
         </header>
         <div className="px-4 py-6 md:px-8 md:py-8">{children}</div>
       </div>
-      <AssistantPanel />
-      <IntroTutorial seen={introTutorialSeen} />
+      {role === "ADMIN" ? <AssistantPanel /> : null}
+      <IntroTutorial seen={introTutorialSeen} audience={audienceFor(role)} />
     </div>
   );
 }

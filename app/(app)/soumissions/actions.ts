@@ -1,7 +1,7 @@
 "use server";
 
 import { notFound, redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/access";
 import { formatMoney } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n";
@@ -18,7 +18,7 @@ function text(formData: FormData, key: string): string {
 }
 
 export async function sendQuote(_prev: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
-  await requireUser();
+  await requireAdmin();
   const { t, locale } = await getI18n();
   const id = text(formData, "submissionId");
   const submission = await prisma.submission.findUnique({

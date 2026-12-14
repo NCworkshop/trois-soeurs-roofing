@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { sessionUserId } from "@/lib/auth";
+import { denyUnlessAdmin } from "@/lib/access";
 import { getAiSettings } from "@/lib/assistant/secrets";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
-  if (!(await sessionUserId())) {
-    return NextResponse.json({ error: "auth" }, { status: 401 });
-  }
+  const denied = await denyUnlessAdmin();
+
+  if (denied) return denied;
 
   const settings = await getAiSettings();
 

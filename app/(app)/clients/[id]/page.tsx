@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { getI18n } from "@/lib/i18n/server";
 import { syncMailboxIfStale } from "@/lib/mail/sync";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/access";
 import { deferToRequest } from "@/lib/request";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   await deferToRequest();
+  await requireAdmin();
   const { t } = await getI18n();
   const { id } = await params;
   await syncMailboxIfStale();

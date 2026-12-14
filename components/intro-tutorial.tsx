@@ -6,7 +6,7 @@ import { completeIntroTutorial } from "@/app/(app)/reglages/actions";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
 
-const steps: Array<{ title: MessageKey; body: MessageKey; href?: string }> = [
+const adminSteps: Array<{ title: MessageKey; body: MessageKey; href?: string }> = [
   { title: "tutorial.welcomeTitle", body: "tutorial.welcomeBody" },
   { title: "tutorial.companyTitle", body: "tutorial.companyBody", href: "/reglages#entreprise" },
   { title: "tutorial.pricingTitle", body: "tutorial.pricingBody", href: "/reglages#prix" },
@@ -15,8 +15,23 @@ const steps: Array<{ title: MessageKey; body: MessageKey; href?: string }> = [
   { title: "tutorial.finishTitle", body: "tutorial.finishBody", href: "/chantiers" },
 ];
 
-export function IntroTutorial({ seen }: { seen: boolean }) {
+function crewSteps(audience: "foreman" | "employee"): Array<{ title: MessageKey; body: MessageKey; href?: string }> {
+  return [
+    {
+      title: "tutorial.crewWelcomeTitle",
+      body: audience === "foreman" ? "tutorial.crewWelcomeForeman" : "tutorial.crewWelcomeEmployee",
+      href: "/chantiers",
+    },
+    { title: "tutorial.crewSiteTitle", body: "tutorial.crewSiteBody", href: "/chantiers" },
+    { title: "tutorial.crewMaterialsTitle", body: "tutorial.crewMaterialsBody" },
+    { title: "tutorial.crewPunchTitle", body: "tutorial.crewPunchBody" },
+    { title: "tutorial.crewFinishTitle", body: "tutorial.crewFinishBody" },
+  ];
+}
+
+export function IntroTutorial({ seen, audience }: { seen: boolean; audience: "admin" | "foreman" | "employee" }) {
   const t = useT();
+  const steps = audience === "admin" ? adminSteps : crewSteps(audience);
   const [open, setOpen] = useState(!seen);
   const [step, setStep] = useState(0);
   const [pending, setPending] = useState(false);

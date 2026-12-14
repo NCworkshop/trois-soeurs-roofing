@@ -46,6 +46,22 @@ export async function clearSessionCookie(): Promise<void> {
   });
 }
 
+export async function currentUser() {
+  const userId = await sessionUserId();
+
+  if (!userId) {
+    return null;
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+
+  if (!user?.active) {
+    return null;
+  }
+
+  return user;
+}
+
 export async function sessionUserId(): Promise<string | null> {
   const secret = sessionSecret();
 
@@ -72,7 +88,7 @@ export async function requireUser() {
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
 
-  if (!user) {
+  if (!user?.active) {
     await clearSessionCookie();
     redirect("/login");
   }

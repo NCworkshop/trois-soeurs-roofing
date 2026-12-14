@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { sessionUserId } from "@/lib/auth";
+import { denyUnlessAdmin } from "@/lib/access";
 
 export async function GET(request: Request) {
-  const userId = await sessionUserId();
+  const denied = await denyUnlessAdmin();
 
-  if (!userId) {
-    return new NextResponse(null, { status: 401 });
-  }
+  if (denied) return denied;
 
   const key = process.env.GOOGLE_MAPS_API_KEY?.trim();
 

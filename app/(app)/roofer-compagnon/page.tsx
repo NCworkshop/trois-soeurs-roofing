@@ -3,6 +3,7 @@ import Link from "next/link";
 import { rooferCompagnonUrl } from "@/lib/compagnon";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/access";
 import { deferToRequest } from "@/lib/request";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,6 +17,7 @@ export default async function RooferCompagnonPage({
   searchParams: Promise<{ chantier?: string }>;
 }) {
   await deferToRequest();
+  await requireAdmin();
   const { t } = await getI18n();
   const query = await searchParams;
   const job = query.chantier ? await prisma.job.findUnique({ where: { id: query.chantier } }) : null;

@@ -46,6 +46,11 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     return { error: "login.invalid" };
   }
 
+  if (!user.active) {
+    await noteLoginFailure(key);
+    return { error: "login.inactive" };
+  }
+
   noteLoginSuccess(key);
   await setSessionCookie(user.id);
   redirect("/dashboard");
