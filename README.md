@@ -29,7 +29,7 @@ Ouvrir http://localhost:3000/roofer/login.
 
 La racine http://localhost:3000/ ne sert pas l'application. Le préfixe `/roofer` est obligatoire. Les liens internes passent par `next/link`, qui ajoute ce préfixe. Pour une URL construite à la main (`fetch`, ou une balise qui n'est pas `next/link`), utiliser `withBasePath` dans `lib/base-path.ts`.
 
-`npx prisma generate` est une étape à part. `prisma migrate dev` applique les migrations, mais ne régénère pas le client. `npx prisma db seed` charge trois chantiers fictifs au Québec et crée le compte couvreur si `ROOFER_PASSWORD` est défini.
+`npx prisma generate` est une étape à part. `prisma migrate dev` applique les migrations, mais ne régénère pas le client. `npx prisma db seed` charge trois chantiers fictifs au Québec, les prix de départ de la soumission, et crée le compte couvreur si `ROOFER_PASSWORD` est défini.
 
 ## Compte couvreur
 
@@ -47,6 +47,7 @@ Il n'y a pas d'inscription publique. La page de connexion demande un nom d'utili
 | `npm run build` | `prisma generate`, puis compilation de production |
 | `npm run start` | Migrations, compte couvreur, puis serveur de production |
 | `npm run lint` | ESLint |
+| `npm test` | Calcul de soumission, lecture Solar, parité français / anglais |
 | `npm run db:generate` | Régénère le client Prisma |
 | `npm run db:migrate` | `prisma migrate dev` |
 | `npm run db:seed` | `prisma db seed` |
@@ -65,9 +66,34 @@ SQLite n'a ni énumération ni tableau natifs.
 
 Une adresse appartient à un client. Un chantier pointe vers cette adresse et vers le même client. Le jeu de données vérifie que les deux correspondent.
 
+## Langue
+
+Réglages propose Français et English. Le français est le choix par défaut. Le bouton enregistre un cookie `tc-locale`, valable un an, sur le chemin `/roofer`. La page de connexion reprend ce choix. Chaque chaîne visible passe par `lib/i18n`. Une clé absente lève une erreur : l'anglais ne retombe pas sur le français.
+
+## Soumission automatique
+
+Depuis un chantier, « Générer la soumission » ouvre deux cartes.
+
+- **Soumission automatique.** L'adresse du chantier est géocodée si elle n'a pas encore de latitude. `buildingInsights:findClosest` (qualité minimale `LOW`) fournit les versants : superficie, pente, azimut. Une image satellite statique s'affiche quand la clé existe. Elle est demandée par le serveur (`/roofer/api/satellite`) : la clé ne va pas au navigateur.
+- **Secours.** Sans clé, sans toit reconnu, ou si l'API échoue, on saisit la superficie vue du dessus (pi² ou m²), la pente (x/12) et le nombre de versants. Si l'adresse a une position, le contour peut être tracé sur les tuiles Esri World Imagery. L'aire du polygone est la superficie au sol.
+- **Roofer Compagnon.** Une page « Bientôt disponible ». `ROOFER_COMPAGNON_URL` peut ajouter un lien http(s). Ce dépôt ne mesure rien en réalité augmentée.
+
+Quelques questions suivent : revêtement, couches à arracher, étages, pente confirmée, cheminées, puits de lumière, évents, larmier, ventilation de faîte, conteneur, permis. Les lignes restent modifiables. L'envoi par le journal (courriel fictif) et le statut « envoyée » sont inchangés.
+
+### Calcul
+
+Les prix et les rendements se règlent dans Réglages. Le jeu de départ est étiqueté « valeurs par défaut — à ajuster ». Ce ne sont pas des prix du marché.
+
+- Facteur de pente = √(1 + (x/12)²). Superficie réelle = superficie au sol × facteur. Si Solar a déjà une superficie de versant et que la pente confirmée ne change pas, cette superficie est gardée.
+- Carrés = superficie réelle / 100 pi². La perte (10 % simple, 15 % moyenne, 20 % complexe, selon versants, pente et percements) s'applique aux matériaux, pas à la main-d'œuvre.
+- Heures = carrés × heures/carré × multiplicateur de pente × multiplicateur d'étages, plus le même produit pour chaque couche arrachée. Jours = heures / (équipe × heures par jour), arrondis à la demi-journée supérieure.
+- Marge = sous-total × pourcentage. Hors taxes = sous-total + marge. TPS = 5 % du hors taxes. TVQ = 9,975 % du hors taxes, sans empiler la TPS.
+
+Les avant-toits, le faîte et le périmètre sont estimés en traitant l'empreinte comme un carré de côté √(superficie au sol) : deux versants pour un pignon, quatre pour un toit en croupe.
+
 ## Déploiement
 
-Le service tourne sur Railway, avec Nixpacks (`railway.json`). Au démarrage, `npm start` crée les dossiers, lance `prisma migrate deploy`, synchronise le compte couvreur, puis `next start`.
+Le service tourne sur Railway, avec Railpack (`railway.json`). Au démarrage, `npm start` crée les dossiers, lance `prisma migrate deploy`, synchronise le compte couvreur, puis `next start`.
 
 1. Ouvrir [railway.com](https://railway.com) et cliquer **New Project**.
 2. Choisir **GitHub Repository**, puis le dépôt `trois-soeurs-roofing`.
@@ -82,6 +108,8 @@ Le service tourne sur Railway, avec Nixpacks (`railway.json`). Au démarrage, `n
 | `ROOFER_USERNAME` | `admin` |
 | `ROOFER_PASSWORD` | le mot de passe choisi pour le compte (jamais dans le dépôt) |
 | `ROOFER_NAME` | facultatif, nom affiché dans la barre |
+| `GOOGLE_MAPS_API_KEY` | facultatif. Solar API, Geocoding API et Maps Static API, facturation Google Cloud activée |
+| `ROOFER_COMPAGNON_URL` | facultatif, lien http(s) vers Roofer Compagnon |
 
 5. Onglet **Settings**, section **Networking**, cliquer **Generate Domain**.
 6. Redéployer le service une fois le volume et les variables en place (bouton **Deploy** / **Redeploy**), pour que SQLite et les photos soient créés sur `/data` et non sur le disque éphémère.

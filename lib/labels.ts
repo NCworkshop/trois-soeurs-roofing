@@ -1,4 +1,4 @@
-import { t, type MessageKey } from "./i18n";
+import type { MessageKey, Translator } from "./i18n";
 
 const statusKeys = {
   DRAFT: "status.DRAFT",
@@ -8,7 +8,7 @@ const statusKeys = {
   LOST: "status.LOST",
 } as const satisfies Record<string, MessageKey>;
 
-export function statusLabel(status: keyof typeof statusKeys): string {
+export function statusLabel(status: keyof typeof statusKeys, t: Translator): string {
   return t(statusKeys[status]);
 }
 
@@ -19,7 +19,7 @@ const priorityKeys = {
   URGENT: "priority.URGENT",
 } as const satisfies Record<string, MessageKey>;
 
-export function priorityLabel(priority: keyof typeof priorityKeys): string {
+export function priorityLabel(priority: keyof typeof priorityKeys, t: Translator): string {
   return t(priorityKeys[priority]);
 }
 
@@ -29,7 +29,7 @@ const jobTypeKeys = {
   INSPECTION: "jobType.INSPECTION",
 } as const satisfies Record<string, MessageKey>;
 
-export function jobTypeLabel(type: keyof typeof jobTypeKeys): string {
+export function jobTypeLabel(type: keyof typeof jobTypeKeys, t: Translator): string {
   return t(jobTypeKeys[type]);
 }
 

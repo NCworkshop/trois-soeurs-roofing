@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 
 const links = [
   { href: "/dashboard", label: "nav.dashboard" },
@@ -23,6 +23,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export function Shell({ name, children }: { name: string; children: ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 

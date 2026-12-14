@@ -6,6 +6,7 @@ import {
   type JobStatus as JobStatusValue,
   type JobType as JobTypeValue,
 } from "../lib/generated/prisma/client";
+import { defaultPricing } from "../lib/estimate/pricing";
 import { prisma } from "../lib/prisma";
 import { syncRooferAccount } from "../lib/roofer-account";
 
@@ -171,11 +172,19 @@ async function main() {
     prisma.submission.count(),
   ]);
 
-  await prisma.companySettings.upsert({
-    where: { id: "default" },
-    update: {},
-    create: { id: "default", name: "Toitures Compagnons" },
-  });
+  const pricingJson = JSON.stringify(defaultPricing);
+  const settings = await prisma.companySettings.findUnique({ where: { id: "default" } });
+
+  if (!settings) {
+    await prisma.companySettings.create({
+      data: { id: "default", name: "Toitures Compagnons", pricingJson },
+    });
+  } else if (!settings.pricingJson.trim()) {
+    await prisma.companySettings.update({
+      where: { id: "default" },
+      data: { pricingJson },
+    });
+  }
 
   const account = await syncRooferAccount({ required: process.env.NODE_ENV === "production" });
 

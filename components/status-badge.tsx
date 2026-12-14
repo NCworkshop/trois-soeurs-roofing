@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/i18n/client";
 import { statusLabel } from "@/lib/labels";
 
 const tones: Record<string, string> = {
@@ -13,9 +16,11 @@ export function StatusBadge({
 }: {
   status: "DRAFT" | "SUBMITTED" | "SENT" | "WON" | "LOST";
 }) {
+  const t = useT();
+
   return (
     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${tones[status]}`}>
-      {statusLabel(status)}
+      {statusLabel(status, t)}
     </span>
   );
 }

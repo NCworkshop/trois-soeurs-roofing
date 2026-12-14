@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { t } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { deferToRequest } from "@/lib/request";
 
-export const metadata: Metadata = {
-  title: t("clients.title"),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("clients.title") };
+}
 
 export default async function ClientsPage() {
   await deferToRequest();
+  const { t } = await getI18n();
   const clients = await prisma.client.findMany({
     orderBy: { name: "asc" },
     include: {

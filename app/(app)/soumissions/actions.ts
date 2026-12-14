@@ -2,11 +2,12 @@
 
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { jobTypeLabel } from "@/lib/labels";
+import { formatMoney } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n";
+import { jobTypeLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { validEmail } from "@/lib/postal";
-import { getSettings } from "@/lib/settings";
 
 export type QuoteFormState = { error: MessageKey } | { saved: true } | null;
 
@@ -14,26 +15,9 @@ function text(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
 }
 
-export async function generateQuote(formData: FormData): Promise<void> {
-  await requireUser();
-  const jobId = text(formData, "jobId");
-  const job = await prisma.job.findUnique({ where: { id: jobId } });
-
-  if (!job) notFound();
-
-  const existing = await prisma.submission.findFirst({
-    where: { jobId, sentAt: null },
-    orderBy: { createdAt: "desc" },
-  });
-
-  if (existing) redirect(`/soumissions/${existing.id}`);
-
-  const created = await prisma.submission.create({ data: { jobId } });
-  redirect(`/soumissions/${created.id}`);
-}
-
 export async function sendQuote(_prev: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
   await requireUser();
+  const { t, locale } = await getI18n();
   const id = text(formData, "submissionId");
   const submission = await prisma.submission.findUnique({
     where: { id },
@@ -49,15 +33,18 @@ export async function sendQuote(_prev: QuoteFormState, formData: FormData): Prom
   }
 
   const { job } = submission;
+  const amount =
+    submission.pretaxCents == null ? t("quote.pending") : formatMoney(submission.pretaxCents, locale);
+
   console.log(
     [
       "Soumission à envoyer",
       `À : ${email}`,
       `Client : ${job.client.name}`,
       `Adresse : ${job.address.street}, ${job.address.city} ${job.address.postalCode}`,
-      `Type : ${jobTypeLabel(job.type)}`,
+      `Type : ${jobTypeLabel(job.type, t)}`,
       `Portée : ${job.description}`,
-      "Montant : à déterminer",
+      `Montant hors taxes : ${amount}`,
     ].join("\n"),
   );
 
@@ -75,24 +62,4 @@ export async function sendQuote(_prev: QuoteFormState, formData: FormData): Prom
   ]);
 
   redirect(`/chantiers/${job.id}?envoye=1`);
-}
-
-export async function saveSettings(_prev: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
-  await requireUser();
-  const name = text(formData, "name");
-
-  if (!name) return { error: "settings.companyRequired" };
-
-  await getSettings();
-  await prisma.companySettings.update({
-    where: { id: "default" },
-    data: {
-      name,
-      rbqNumber: text(formData, "rbqNumber"),
-      tpsNumber: text(formData, "tpsNumber"),
-      tvqNumber: text(formData, "tvqNumber"),
-    },
-  });
-
-  return { saved: true };
 }

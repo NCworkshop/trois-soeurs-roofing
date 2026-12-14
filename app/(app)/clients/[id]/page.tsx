@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/status-badge";
-import { t } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { deferToRequest } from "@/lib/request";
 
-export const metadata: Metadata = {
-  title: t("clients.title"),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("clients.title") };
+}
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   await deferToRequest();
+  const { t } = await getI18n();
   const { id } = await params;
   const client = await prisma.client.findUnique({
     where: { id },

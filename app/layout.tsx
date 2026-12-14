@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
-import { htmlLang, t } from "@/lib/i18n";
+import { LocaleProvider } from "@/lib/i18n/client";
+import { getI18n } from "@/lib/i18n/server";
 import "./globals.css";
 
 const sans = Source_Sans_3({
@@ -10,20 +11,26 @@ const sans = Source_Sans_3({
   variable: "--font-source-sans",
 });
 
-export const metadata: Metadata = {
-  title: t("meta.title"),
-  description: t("meta.description"),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
 
-export default function RootLayout({
+  return {
+    title: t("meta.title"),
+    description: t("meta.description"),
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const { locale, htmlLang } = await getI18n();
+
   return (
     <html lang={htmlLang}>
       <body className={`${sans.variable} bg-paper font-sans text-ink antialiased`}>
-        {children}
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>
   );

@@ -2,9 +2,10 @@
 
 import { useActionState } from "react";
 import { sendQuote } from "@/app/(app)/soumissions/actions";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 
 export function SendQuoteForm({ submissionId }: { submissionId: string }) {
+  const t = useT();
   const [state, action, pending] = useActionState(sendQuote, null);
 
   return (

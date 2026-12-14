@@ -9,7 +9,7 @@ function sessionSecret(): string | null {
   return secret ? secret : null;
 }
 
-function cookieSecure(): boolean {
+export function cookieSecure(): boolean {
   if (process.env.COOKIE_SECURE === "true") return true;
   if (process.env.COOKIE_SECURE === "false") return false;
   return process.env.NODE_ENV === "production";
