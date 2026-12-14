@@ -7,6 +7,7 @@ import {
   type JobType as JobTypeValue,
 } from "../lib/generated/prisma/client";
 import { prisma } from "../lib/prisma";
+import { syncRooferAccount } from "../lib/roofer-account";
 
 type SeedSubmission = {
   sentAt: Date;
@@ -169,6 +170,14 @@ async function main() {
     prisma.jobPhoto.count(),
     prisma.submission.count(),
   ]);
+
+  const account = await syncRooferAccount({ required: process.env.NODE_ENV === "production" });
+
+  if (account.ok && account.created) {
+    console.log(`Compte couvreur créé (${account.username}).`);
+  } else if (account.ok && account.rotated) {
+    console.log(`Mot de passe du compte couvreur mis à jour (${account.username}).`);
+  }
 
   const soumissions = submissionCount > 1 ? "soumissions" : "soumission";
 

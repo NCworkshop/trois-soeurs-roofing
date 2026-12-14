@@ -26,6 +26,16 @@ La racine http://localhost:3000/ ne sert pas l'application. Le préfixe `/roofer
 
 `npx prisma generate` est une étape à part. `prisma migrate dev` applique les migrations, mais ne régénère pas le client. `npx prisma db seed` charge trois chantiers fictifs au Québec et remplace ces données s'il est relancé.
 
+## Compte couvreur
+
+Il n'y a pas d'inscription publique. La page de connexion demande un nom d'utilisateur et un mot de passe.
+
+`ROOFER_USERNAME` vaut `admin` si elle est absente. `ROOFER_PASSWORD` est lu au démarrage et pendant `npx prisma db seed`, puis haché avec bcrypt. Si le mot de passe de l'environnement ne correspond plus au hachage enregistré, le hachage est remplacé. Le mot de passe ne va ni dans le dépôt, ni dans ce README, ni dans `.env.example`.
+
+`SESSION_SECRET` signe le cookie `httpOnly`, limité au chemin `/roofer`. En production, le démarrage s'arrête si `ROOFER_PASSWORD` est absent. Les variables à poser sur Railway sont dans Déploiement.
+
+La page de connexion est http://localhost:3000/roofer/login. Le reste de l'application redirige vers cette page tant que la session est absente.
+
 Le fichier `dev.db` est créé à la racine du dépôt. Il n'est pas versionné, pas plus que `.env`. Le modèle est `.env.example`.
 
 ## Scripts

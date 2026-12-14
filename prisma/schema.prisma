@@ -13,6 +13,16 @@ datasource db {
   provider = "sqlite"
 }
 
+/// The single roofer account. There is no public signup.
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 /// Property owner. One client can have several buildings.
 model Client {
   id        String    @id @default(cuid())
