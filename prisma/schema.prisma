@@ -13,14 +13,27 @@ datasource db {
   provider = "sqlite"
 }
 
-/// The single roofer account. There is no public signup.
+/// One deployment is one roofing company. Users, mail and the OpenAI key
+/// live in this database only. A second company is a second service and volume.
+/// A person who can sign in. There is no public signup.
+/// role is ADMIN (patron), FOREMAN (contremaître) or EMPLOYEE.
+/// hourlyCostCents is the company's cost, never shown to the crew.
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  username     String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                String           @id @default(cuid())
+  name              String
+  username          String           @unique
+  passwordHash      String
+  role              String           @default("ADMIN")
+  active            Boolean          @default(true)
+  hourlyCostCents   Int              @default(0)
+  introTutorialSeen Boolean          @default(false)
+  assignments       JobAssignment[]
+  punches           TimePunch[]
+  punchAudits       TimePunchAudit[] @relation("PunchAuditActor")
+  workLogs          WorkLog[]
+  usedMaterials     UsedMaterial[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 }
 
 /// Property owner. One client can have several buildings.
@@ -66,11 +79,17 @@ model Job {
   client      Client       @relation(fields: [clientId], references: [id], onDelete: Restrict)
   addressId   String
   address     Address      @relation(fields: [addressId], references: [id], onDelete: Restrict)
-  photos      JobPhoto[]
-  submissions Submission[]
-  messages    MailMessage[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  photos         JobPhoto[]
+  submissions    Submission[]
+  messages       MailMessage[]
+  assignments    JobAssignment[]
+  punches        TimePunch[]
+  workLogs       WorkLog[]
+  usedMaterials  UsedMaterial[]
+  /// When set, this is the contract revenue. Otherwise the latest soumission pretax is used.
+  contractCents  Int?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   @@index([clientId])
   @@index([addressId])
@@ -83,10 +102,13 @@ model JobPhoto {
   url       String
   jobId     String
   job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  workLogId String?
+  workLog   WorkLog? @relation(fields: [workLogId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([jobId])
+  @@index([workLogId])
 }
 
 /// A soumission prepared from a job. sentAt stays empty until the email stub runs.
@@ -120,6 +142,7 @@ model CompanySettings {
   tpsNumber   String   @default("")
   tvqNumber   String   @default("")
   pricingJson        String   @default("")
+  /// Kept so the tutorial migration does not drop a value. Each user now has their own flag.
   introTutorialSeen  Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -200,6 +223,78 @@ model AiPendingAction {
   payloadJson String
   createdAt   DateTime @default(now())
   expiresAt   DateTime
+}
+
+model JobAssignment {
+  jobId     String
+  userId    String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([jobId, userId])
+  @@index([userId])
+}
+
+model TimePunch {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  jobId     String
+  job       Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  startedAt DateTime
+  endedAt   DateTime?
+  audits    TimePunchAudit[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([userId, startedAt])
+  @@index([jobId])
+}
+
+model TimePunchAudit {
+  id         String    @id @default(cuid())
+  punchId    String
+  punch      TimePunch @relation(fields: [punchId], references: [id], onDelete: Cascade)
+  actorId    String
+  actor      User      @relation("PunchAuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+  beforeJson String
+  afterJson  String
+  createdAt  DateTime  @default(now())
+
+  @@index([punchId])
+}
+
+model WorkLog {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  jobId     String
+  job       Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  body      String
+  photos    JobPhoto[]
+  materials UsedMaterial[]
+  createdAt DateTime       @default(now())
+
+  @@index([jobId])
+}
+
+model UsedMaterial {
+  id            String   @id @default(cuid())
+  jobId         String
+  job           Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  workLogId     String?
+  workLog       WorkLog? @relation(fields: [workLogId], references: [id], onDelete: SetNull)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  name          String
+  quantity      Float
+  unit          String   @default("")
+  unitCostCents Int      @default(0)
+  lineCode      String   @default("")
+  createdAt     DateTime @default(now())
+
+  @@index([jobId])
 }
 
 enum JobType {
