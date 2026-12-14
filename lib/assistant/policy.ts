@@ -1,4 +1,5 @@
 import type { Role } from "@/lib/crew/roles";
+import { pricingFields } from "@/lib/estimate/fields";
 
 type ConfirmRule = "never" | "always" | "deactivate";
 
@@ -24,6 +25,8 @@ const POLICY: Record<string, { roles: readonly Role[]; confirm: ConfirmRule }> =
   create_user: { roles: OFFICE, confirm: "always" },
   set_user_active: { roles: OFFICE, confirm: "deactivate" },
   export_payroll: { roles: OFFICE, confirm: "always" },
+  read_settings: { roles: OFFICE, confirm: "never" },
+  update_settings: { roles: OFFICE, confirm: "never" },
 };
 
 const FILL: Record<string, readonly string[]> = {
@@ -64,12 +67,18 @@ export function navigationAllowed(role: string, path: string): boolean {
 }
 
 export function targetAllowed(role: string, kind: "fill" | "click" | "focus", target: string): boolean {
-  if (!/^[a-z0-9-]{1,40}$/.test(target)) return false;
+  if (!/^[a-zA-Z0-9.-]{1,80}$/.test(target) || target.includes("..")) return false;
+  if (isSecretTarget(target)) return role === "ADMIN" && kind === "focus";
+  if (role === "ADMIN" && kind !== "click" && pricingFields.some((field) => field.path === target)) return true;
   const fill = FILL[role] ?? [];
   const click = CLICK[role] ?? [];
   if (kind === "click") return click.includes(target);
   if (kind === "focus") return fill.includes(target) || click.includes(target);
   return fill.includes(target);
+}
+
+function isSecretTarget(target: string): boolean {
+  return target === "openai-key" || target === "mail-password";
 }
 
 export function toolNamesFor(role: string): string[] {

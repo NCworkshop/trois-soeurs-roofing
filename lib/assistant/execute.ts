@@ -15,6 +15,8 @@ import { sendMailboxMessage } from "@/lib/mail/sync";
 import { prisma } from "@/lib/prisma";
 import { normalizePostalCode, validEmail } from "@/lib/postal";
 import { navigationAllowed, targetAllowed, toolAllowed, toolNeedsConfirm } from "./policy";
+import { isSecretSettingKey, secretFocus, settingsUpdateSummary, splitSettingFields } from "./settings-change";
+import { applySettingsUpdate, readSettingsSummary } from "./settings-actions";
 import type { AssistantLocale } from "./session-config";
 import type { UiCommand } from "@/components/assistant-ui";
 
@@ -107,6 +109,10 @@ export async function executeTool(name: string, rawArgs: unknown, locale: Assist
     if (name === "click_button") return clickButton(text(args.target), locale, actor);
     if (name === "punch_in" || name === "punch_out") return punch(name, text(args.jobId), locale, actor);
     if (name === "log_work") return logWorkNote(args, locale, actor);
+    if (name === "read_settings") {
+      return { status: "ok", summary: await readSettingsSummary(actor.id) };
+    }
+    if (name === "update_settings") return updateSettings(args, locale, actor);
     if (toolNeedsConfirm(name, args)) return queueConfirm(name, args, locale, actor.id);
     if (name === "set_user_active") return changeUserActive(text(args.userId), args.active === true, locale);
     return { status: "error", summary: locale === "en" ? "Unknown tool." : "Outil inconnu." };
@@ -545,6 +551,14 @@ function focusField(target: string, locale: AssistantLocale, actor: AssistantAct
 }
 
 function fillField(target: string, value: string, locale: AssistantLocale, actor: AssistantActor): ToolResult {
+  if (isSecretSettingKey(target)) {
+    const focus = secretFocus(target);
+    return {
+      status: "error",
+      summary: settingsUpdateSummary([], true, locale === "en" ? "en" : "fr"),
+      ui: { type: "navigate", path: focus.path, target: focus.target },
+    };
+  }
   if (!targetAllowed(actor.role, "fill", target)) return denied(locale);
   const quiet = target.includes("password");
   return {
@@ -665,6 +679,21 @@ async function changeUserActive(userId: string, active: boolean, locale: Assista
       : locale === "en"
         ? `${member.name} is deactivated.`
         : `${member.name} est désactivé.`,
+  };
+}
+
+async function updateSettings(args: Record<string, unknown>, locale: AssistantLocale, actor: AssistantActor): Promise<ToolResult> {
+  const raw = Array.isArray(args.fields) ? args.fields : [];
+  const fields = raw.map(record).map((item) => ({ key: text(item.key), value: text(item.value) }));
+  const split = splitSettingFields(fields);
+  const localeCode = locale === "en" ? "en" : "fr";
+  const applied = split.safe.length ? await applySettingsUpdate(split.safe, localeCode, actor.id) : { summary: settingsUpdateSummary([], false, localeCode) };
+  if (!split.secretTargets.length) return { status: "ok", summary: applied.summary, ui: applied.ui };
+  const focus = secretFocus(split.secretTargets[0] === "mail-password" ? "password" : "apiKey");
+  return {
+    status: "ok",
+    summary: `${applied.summary} ${settingsUpdateSummary([], true, localeCode).replace(/^Aucun champ n'a changé\. |^No setting changed\. /, "")}`,
+    ui: applied.ui ?? { type: "navigate", path: focus.path, target: focus.target },
   };
 }
 

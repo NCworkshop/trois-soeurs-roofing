@@ -39,6 +39,7 @@ export function PricingForm({ pricing }: { pricing: PricingSettings }) {
                   {t(field.labelKey)}
                   <input
                     name={`pricing.${field.path}`}
+                    data-assistant={field.path}
                     defaultValue={pricingFieldValue(pricing, field)}
                     inputMode="decimal"
                     min={field.min}

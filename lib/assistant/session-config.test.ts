@@ -49,6 +49,8 @@ describe("GPT-Live session body", () => {
     assert.equal(names.includes("create_user"), false);
     assert.equal(names.includes("prepare_send"), false);
     assert.equal(names.includes("export_payroll"), false);
+    assert.equal(names.includes("update_settings"), false);
+    assert.equal(names.includes("read_settings"), false);
     assert.equal(encodedIncludesConfirm(body), false);
   });
 });

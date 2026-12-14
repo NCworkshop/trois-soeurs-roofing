@@ -13,6 +13,12 @@ describe("assistant role gate", () => {
     assert.equal(toolAllowed("EMPLOYEE", "export_payroll"), false);
     assert.equal(toolAllowed("FOREMAN", "read_quote_total"), false);
     assert.equal(toolAllowed("ADMIN", "create_user"), true);
+    assert.equal(toolAllowed("ADMIN", "update_settings"), true);
+    assert.equal(toolAllowed("EMPLOYEE", "read_settings"), false);
+    assert.equal(toolAllowed("EMPLOYEE", "update_settings"), false);
+    assert.equal(targetAllowed("ADMIN", "fill", "openai-key"), false);
+    assert.equal(targetAllowed("ADMIN", "focus", "openai-key"), true);
+    assert.equal(targetAllowed("ADMIN", "focus", "marginPercent"), true);
     assert.equal(toolAllowed("GUEST", "punch_in"), false);
     assert.equal(toolNamesFor("EMPLOYEE").includes("prepare_send"), false);
     assert.equal(toolNamesFor("ADMIN").includes("export_payroll"), true);

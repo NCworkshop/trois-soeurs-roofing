@@ -28,10 +28,11 @@ export function applyAssistantUi(command: UiCommand, navigate: (path: string) =>
 
   if (command.type === "navigate" && command.path) {
     navigate(command.path);
+    if (command.target) window.setTimeout(() => focusAssistantTarget(command.target as string), 600);
     return;
   }
 
-  if (!command.target || !/^[a-z0-9-]{1,40}$/.test(command.target)) return;
+  if (!command.target || !/^[a-zA-Z0-9.-]{1,80}$/.test(command.target) || command.target.includes("..")) return;
 
   const element = document.querySelector(`[data-assistant="${command.target}"]`);
   if (!(element instanceof HTMLElement)) return;
@@ -49,4 +50,13 @@ export function applyAssistantUi(command: UiCommand, navigate: (path: string) =>
   }
 
   if (command.type === "click") element.click();
+}
+
+function focusAssistantTarget(target: string) {
+  if (!/^[a-zA-Z0-9.-]{1,80}$/.test(target) || target.includes("..")) return;
+  const element = document.querySelector(`[data-assistant="${target}"]`);
+  if (!(element instanceof HTMLElement)) return;
+  element.scrollIntoView({ block: "center", behavior: "smooth" });
+  element.classList.add("ring-2", "ring-copper");
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) element.focus();
 }

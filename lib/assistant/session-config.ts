@@ -266,6 +266,34 @@ const tools = [
   },
   {
     type: "function",
+    name: "read_settings",
+    description: "Read every Réglages value for this company. Does not return API keys or mailbox passwords.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    type: "function",
+    name: "update_settings",
+    description:
+      "Update Réglages fields for this company. fields is an array of {key, value}. Keys include name, rbqNumber, tpsNumber, tvqNumber, locale, tutorialSeen, relaunchTutorial, model, voice, responsesModel, storeTranscripts, mailboxProvider (gmail, microsoft, imap, disconnect), mailEmail, mailUsername, imapHost, imapPort, smtpHost, smtpPort, and any pricing path such as marginPercent or wastePercent.simple. Report the returned old-to-new list. Never pass an API key or a password; focus openai-key or mail-password instead.",
+    parameters: {
+      type: "object",
+      properties: {
+        fields: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { key: { type: "string" }, value: { type: "string" } },
+            required: ["key", "value"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["fields"],
+      additionalProperties: false,
+    },
+  },
+  {
+    type: "function",
     name: "export_payroll",
     description: "Prepare the payroll CSV. The file downloads only after the user taps Confirmer.",
     parameters: {
@@ -285,7 +313,8 @@ export function liveInstructions(locale: AssistantLocale): string {
       "Never say that something was saved or sent until a tool result says status confirmed.",
       "You can navigate, focus, fill and click the controls of the signed-in user, and you can punch, log work, draft quotes and manage accounts when a tool exists.",
       "Sending a quote, creating a user, deactivating a user, exporting payroll, and deleting anything show a confirm card. Tell the user to tap Confirmer. Do not call confirm_pending.",
-      "If they refuse, call cancel_pending. Never repeat a password.",
+      "If they refuse, call cancel_pending. Never repeat a password or an API key.",
+      "You can read and update Réglages with read_settings and update_settings. Say exactly which fields changed. If the user dictates a key or a mailbox password, do not repeat it and do not pass it to a tool. Focus the field so they type it.",
     ].join(" ");
   }
 
@@ -296,7 +325,8 @@ export function liveInstructions(locale: AssistantLocale): string {
     "Ne dis jamais qu'une soumission est enregistrée ou envoyée tant que l'outil ne répond pas status confirmed.",
     "Tu peux ouvrir les pages, remplir les champs et appuyer sur les boutons permis à la personne connectée, puis puncher, noter le travail, préparer une soumission ou gérer les comptes quand l'outil existe.",
     "Envoyer une soumission, créer un compte, désactiver un compte, exporter la paie ou supprimer quoi que ce soit affiche une carte. Dis d'appuyer sur Confirmer. N'appelle pas confirm_pending.",
-    "S'ils refusent, appelle cancel_pending. Ne répète jamais un mot de passe.",
+    "S'ils refusent, appelle cancel_pending. Ne répète jamais un mot de passe ni une clé.",
+    "Tu peux lire et modifier les Réglages avec read_settings et update_settings. Dis exactement les champs changés, ancienne valeur puis nouvelle. Si on dicte une clé ou un mot de passe de boîte, ne le répète pas et ne le passe pas à un outil. Montre le champ pour qu'on le tape.",
   ].join(" ");
 }
 
