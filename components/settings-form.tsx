@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { saveSettings } from "@/app/(app)/soumissions/actions";
 import { t } from "@/lib/i18n";
 
@@ -19,6 +19,10 @@ export function SettingsForm({
   tvqNumber: string;
 }) {
   const [state, action, pending] = useActionState(saveSettings, null);
+  const [company, setCompany] = useState(name);
+  const [rbq, setRbq] = useState(rbqNumber);
+  const [tps, setTps] = useState(tpsNumber);
+  const [tvq, setTvq] = useState(tvqNumber);
 
   return (
     <form action={action} className="mt-8 max-w-xl space-y-4">
@@ -34,19 +38,19 @@ export function SettingsForm({
       ) : null}
       <label className="block text-sm font-medium">
         {t("settings.company")}
-        <input name="name" defaultValue={name} required className={fieldClass} />
+        <input name="name" value={company} onChange={(event) => setCompany(event.target.value)} required className={fieldClass} />
       </label>
       <label className="block text-sm font-medium">
         {t("settings.rbq")}
-        <input name="rbqNumber" defaultValue={rbqNumber} className={fieldClass} />
+        <input name="rbqNumber" value={rbq} onChange={(event) => setRbq(event.target.value)} className={fieldClass} />
       </label>
       <label className="block text-sm font-medium">
         {t("settings.tps")}
-        <input name="tpsNumber" defaultValue={tpsNumber} className={fieldClass} />
+        <input name="tpsNumber" value={tps} onChange={(event) => setTps(event.target.value)} className={fieldClass} />
       </label>
       <label className="block text-sm font-medium">
         {t("settings.tvq")}
-        <input name="tvqNumber" defaultValue={tvqNumber} className={fieldClass} />
+        <input name="tvqNumber" value={tvq} onChange={(event) => setTvq(event.target.value)} className={fieldClass} />
       </label>
       <button
         type="submit"

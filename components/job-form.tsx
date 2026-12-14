@@ -22,6 +22,21 @@ export function JobForm({ clients }: { clients: ClientOption[] }) {
     selected && selected.addresses.length > 0 ? "existing" : "new",
   );
   const [addressId, setAddressId] = useState(selected?.addresses[0]?.id ?? "");
+  const [fields, setFields] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    street: "",
+    city: "",
+    postalCode: "",
+    type: "",
+    priority: "NORMAL",
+    description: "",
+  });
+
+  function setField(name: keyof typeof fields, value: string) {
+    setFields((current) => ({ ...current, [name]: value }));
+  }
 
   function chooseClient(id: string) {
     setClientId(id);
@@ -85,9 +100,9 @@ export function JobForm({ clients }: { clients: ClientOption[] }) {
           </select>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("jobs.name")} name="name" autoComplete="name" />
-            <Field label={t("jobs.email")} name="email" type="email" autoComplete="email" />
-            <Field label={t("jobs.phone")} name="phone" type="tel" autoComplete="tel" />
+            <Field label={t("jobs.name")} name="name" autoComplete="name" value={fields.name} onChange={(value) => setField("name", value)} />
+            <Field label={t("jobs.email")} name="email" type="email" autoComplete="email" value={fields.email} onChange={(value) => setField("email", value)} />
+            <Field label={t("jobs.phone")} name="phone" type="tel" autoComplete="tel" value={fields.phone} onChange={(value) => setField("phone", value)} />
           </div>
         )}
       </fieldset>
@@ -130,13 +145,13 @@ export function JobForm({ clients }: { clients: ClientOption[] }) {
             </label>
           </div>
         ) : null}
-        {showNewAddress ? <AddressFields /> : null}
+        {showNewAddress ? <AddressFields fields={fields} setField={setField} /> : null}
       </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           {t("jobs.type")}
-          <select name="type" defaultValue="" required className={fieldClass}>
+          <select name="type" value={fields.type} onChange={(event) => setField("type", event.target.value)} required className={fieldClass}>
             <option value="" disabled>
               {t("jobs.choose")}
             </option>
@@ -149,7 +164,7 @@ export function JobForm({ clients }: { clients: ClientOption[] }) {
         </label>
         <label className="block text-sm font-medium">
           {t("jobs.priority")}
-          <select name="priority" defaultValue="NORMAL" className={fieldClass}>
+          <select name="priority" value={fields.priority} onChange={(event) => setField("priority", event.target.value)} className={fieldClass}>
             {priorities.map((priority) => (
               <option key={priority} value={priority}>
                 {t(`priority.${priority}`)}
@@ -161,7 +176,14 @@ export function JobForm({ clients }: { clients: ClientOption[] }) {
 
       <label className="block text-sm font-medium">
         {t("jobs.description")}
-        <textarea name="description" required rows={5} className={fieldClass} />
+        <textarea
+          name="description"
+          required
+          rows={5}
+          value={fields.description}
+          onChange={(event) => setField("description", event.target.value)}
+          className={fieldClass}
+        />
       </label>
 
       <label className="block text-sm font-medium">
@@ -192,29 +214,52 @@ function Field({
   name,
   type = "text",
   autoComplete,
+  value,
+  onChange,
 }: {
   label: string;
   name: string;
   type?: string;
   autoComplete?: string;
+  value: string;
+  onChange: (value: string) => void;
 }) {
   return (
     <label className="block text-sm font-medium">
       {label}
-      <input name={name} type={type} autoComplete={autoComplete} className={fieldClass} />
+      <input
+        name={name}
+        type={type}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={fieldClass}
+      />
     </label>
   );
 }
 
-function AddressFields() {
+function AddressFields({
+  fields,
+  setField,
+}: {
+  fields: { street: string; city: string; postalCode: string };
+  setField: (name: "street" | "city" | "postalCode", value: string) => void;
+}) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="block text-sm font-medium sm:col-span-2">
         {t("jobs.street")}
-        <input name="street" autoComplete="street-address" className={fieldClass} />
+        <input
+          name="street"
+          autoComplete="street-address"
+          value={fields.street}
+          onChange={(event) => setField("street", event.target.value)}
+          className={fieldClass}
+        />
       </label>
-      <Field label={t("jobs.city")} name="city" autoComplete="address-level2" />
-      <Field label={t("jobs.postalCode")} name="postalCode" autoComplete="postal-code" />
+      <Field label={t("jobs.city")} name="city" autoComplete="address-level2" value={fields.city} onChange={(value) => setField("city", value)} />
+      <Field label={t("jobs.postalCode")} name="postalCode" autoComplete="postal-code" value={fields.postalCode} onChange={(value) => setField("postalCode", value)} />
     </div>
   );
 }

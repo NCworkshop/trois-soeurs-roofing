@@ -1,7 +1,8 @@
 export function normalizePostalCode(value: string): string | null {
   const compact = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-  if (!/^[ABCEGHJNPRSTVXY]\d[ABCEGHJNPRSTVWXYZ]\d[ABCEGHJNPRSTVWXYZ]\d$/.test(compact)) {
+  // Canadian letters omit D, F, I, O, Q, U. The first letter also omits W and Z.
+  if (!/^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ]\d[ABCEGHJKLMNPRSTVWXYZ]\d$/.test(compact)) {
     return null;
   }
 
