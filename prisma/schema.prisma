@@ -119,8 +119,9 @@ model CompanySettings {
   rbqNumber   String   @default("")
   tpsNumber   String   @default("")
   tvqNumber   String   @default("")
-  pricingJson String   @default("")
-  createdAt   DateTime @default(now())
+  pricingJson        String   @default("")
+  introTutorialSeen  Boolean  @default(false)
+  createdAt          DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
