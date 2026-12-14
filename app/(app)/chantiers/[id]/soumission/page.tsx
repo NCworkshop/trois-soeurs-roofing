@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { StartAutomaticForm } from "@/components/start-automatic-form";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/access";
 import { deferToRequest } from "@/lib/request";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function QuoteChooserPage({ params }: { params: Promise<{ id: string }> }) {
   await deferToRequest();
+  await requireAdmin();
   const { t } = await getI18n();
   const { id } = await params;
   const job = await prisma.job.findUnique({

@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { sessionUserId } from "@/lib/auth";
+import { denyUnlessAdmin } from "@/lib/access";
 import { openAiVoiceProvider } from "@/lib/assistant/openai-live";
 import { assistantPreferences, resolveApiKey } from "@/lib/assistant/secrets";
 import { isLiveModel, isVoice } from "@/lib/assistant/catalog";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function POST(request: Request) {
-  if (!(await sessionUserId())) {
-    return NextResponse.json({ error: "auth" }, { status: 401 });
-  }
+  const denied = await denyUnlessAdmin();
+
+  if (denied) return denied;
 
   let body: { sdp?: unknown };
 

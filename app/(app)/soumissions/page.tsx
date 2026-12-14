@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/access";
 import { deferToRequest } from "@/lib/request";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function QuotesPage() {
   await deferToRequest();
+  await requireAdmin();
   const { t, locale } = await getI18n();
   const submissions = await prisma.submission.findMany({
     orderBy: { createdAt: "desc" },

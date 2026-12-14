@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JobForm } from "@/components/job-form";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/access";
 import { deferToRequest } from "@/lib/request";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewJobPage() {
   await deferToRequest();
+  await requireAdmin();
   const { t } = await getI18n();
   const clients = await prisma.client.findMany({
     orderBy: { name: "asc" },

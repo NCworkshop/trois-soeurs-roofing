@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/access";
 import type { MessageKey } from "@/lib/i18n";
 import { encryptionReady } from "@/lib/mail/env";
 import { MailFailure } from "@/lib/mail/errors";
@@ -32,7 +32,7 @@ function host(value: string): boolean {
 }
 
 export async function saveImapMailbox(_prev: MailFormState, formData: FormData): Promise<MailFormState> {
-  await requireUser();
+  await requireAdmin();
 
   if (!encryptionReady()) return { error: "mail.needKey" };
 
@@ -73,13 +73,13 @@ export async function saveImapMailbox(_prev: MailFormState, formData: FormData):
 }
 
 export async function disconnectMailboxAction(): Promise<void> {
-  await requireUser();
+  await requireAdmin();
   await disconnectMailbox();
   revalidatePath("/reglages");
 }
 
 export async function testMailboxAction(): Promise<MailFormState> {
-  await requireUser();
+  await requireAdmin();
 
   try {
     await probeMailbox();
@@ -95,7 +95,7 @@ export async function testMailboxAction(): Promise<MailFormState> {
 }
 
 export async function syncMailboxAction(): Promise<MailFormState> {
-  await requireUser();
+  await requireAdmin();
 
   try {
     await syncMailbox();
@@ -113,7 +113,7 @@ export async function syncMailboxAction(): Promise<MailFormState> {
 }
 
 export async function sendClientMessage(_prev: MailFormState, formData: FormData): Promise<MailFormState> {
-  await requireUser();
+  await requireAdmin();
   const clientId = text(formData, "clientId");
   const jobId = text(formData, "jobId");
   const subject = text(formData, "subject");

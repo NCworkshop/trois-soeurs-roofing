@@ -26,7 +26,7 @@ export function AssistantSettings({
   storeTranscripts,
 }: {
   hint: string;
-  source: "account" | "env" | "none";
+  source: "account" | "none";
   canStoreKey: boolean;
   model: string;
   voice: string;
@@ -44,7 +44,6 @@ export function AssistantSettings({
       <p className="mt-2 text-ink-soft">{t("assistant.intro")}</p>
       <p className="mt-2 rounded-md border border-line bg-card px-3 py-2 text-sm">{t("assistant.privacy")}</p>
       {source === "account" ? <p className="mt-4 text-sm font-medium">{t("assistant.usingAccount", { hint })}</p> : null}
-      {source === "env" ? <p className="mt-4 text-sm font-medium">{t("assistant.usingEnv", { hint })}</p> : null}
       {source === "none" ? <p className="mt-4 text-sm text-copper">{t("assistant.noKey")}</p> : null}
       {!canStoreKey ? <p className="mt-2 text-sm text-copper">{t("assistant.needEncryption")}</p> : null}
       <form action={saveKey} className="mt-4 flex flex-wrap items-end gap-3">

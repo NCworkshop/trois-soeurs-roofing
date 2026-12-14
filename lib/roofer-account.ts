@@ -29,7 +29,8 @@ export async function syncRooferAccount(options: { required: boolean }): Promise
     return { ok: false, reason: "missing" };
   }
 
-  const existing = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  const named = await prisma.user.findUnique({ where: { username } });
+  const existing = named ?? (await prisma.user.findFirst({ orderBy: { createdAt: "asc" } }));
 
   if (!existing) {
     await prisma.user.create({
@@ -37,13 +38,16 @@ export async function syncRooferAccount(options: { required: boolean }): Promise
         username,
         name,
         passwordHash: bcrypt.hashSync(password, 12),
+        role: "ADMIN",
+        active: true,
       },
     });
     return { ok: true, username, created: true, rotated: false };
   }
 
   const samePassword = bcrypt.compareSync(password, existing.passwordHash);
-  const unchanged = samePassword && existing.username === username && existing.name === name;
+  const unchanged =
+    samePassword && existing.username === username && existing.name === name && existing.role === "ADMIN" && existing.active;
 
   if (!unchanged) {
     await prisma.user.update({
@@ -51,12 +55,12 @@ export async function syncRooferAccount(options: { required: boolean }): Promise
       data: {
         username,
         name,
+        role: "ADMIN",
+        active: true,
         passwordHash: samePassword ? existing.passwordHash : bcrypt.hashSync(password, 12),
       },
     });
   }
-
-  await prisma.user.deleteMany({ where: { id: { not: existing.id } } });
 
   return { ok: true, username, created: false, rotated: !samePassword };
 }

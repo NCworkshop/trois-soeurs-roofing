@@ -3,9 +3,9 @@ import "server-only";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { cookieSecure } from "@/lib/auth";
+import { cookieSecure, currentUser } from "@/lib/auth";
 import { BASE_PATH } from "@/lib/base-path";
-import { sessionUserId } from "@/lib/auth";
+import { canUseOffice } from "@/lib/crew/roles";
 import { appUrl } from "./oauth";
 
 export const OAUTH_STATE_COOKIE = "tc_oauth_state";
@@ -34,11 +34,12 @@ export function statesMatch(left: string, right: string): boolean {
 }
 
 export async function requireSessionRedirect(request: Request): Promise<NextResponse | null> {
-  const userId = await sessionUserId();
+  const user = await currentUser();
 
-  if (userId) return null;
+  if (!user) return NextResponse.redirect(appUrl(request, "/login"));
+  if (!canUseOffice(user.role)) return NextResponse.redirect(appUrl(request, "/dashboard"));
 
-  return NextResponse.redirect(appUrl(request, "/login"));
+  return null;
 }
 
 export function redirectWithState(request: Request, location: string, state: string): NextResponse {

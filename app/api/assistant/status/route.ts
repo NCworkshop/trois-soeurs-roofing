@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { sessionUserId } from "@/lib/auth";
+import { denyUnlessAdmin } from "@/lib/access";
 import { assistantPreferences } from "@/lib/assistant/secrets";
 
 export async function GET() {
-  if (!(await sessionUserId())) {
-    return NextResponse.json({ error: "auth" }, { status: 401 });
-  }
+  const denied = await denyUnlessAdmin();
+
+  if (denied) return denied;
 
   const prefs = await assistantPreferences();
 

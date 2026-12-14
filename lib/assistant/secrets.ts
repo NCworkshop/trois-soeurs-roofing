@@ -10,7 +10,7 @@ export function aiEncryptionSecret(): string {
 
 export type ResolvedKey = {
   key: string;
-  source: "account" | "env";
+  source: "account";
   hint: string;
 };
 
@@ -26,19 +26,13 @@ export async function resolveApiKey(): Promise<ResolvedKey | null> {
   const row = await getAiSettings();
   const secret = aiEncryptionSecret();
 
-  if (row.apiKeyEnc && secret) {
-    try {
-      return { key: decryptSecret(row.apiKeyEnc, secret), source: "account", hint: row.keyHint || "sk-…" };
-    } catch {
-      // Fall through to the server key when the stored ciphertext cannot be opened.
-    }
+  if (!row.apiKeyEnc || !secret) return null;
+
+  try {
+    return { key: decryptSecret(row.apiKeyEnc, secret), source: "account", hint: row.keyHint || "sk-…" };
+  } catch {
+    return null;
   }
-
-  const envKey = process.env.OPENAI_API_KEY?.trim();
-
-  if (envKey) return { key: envKey, source: "env", hint: maskApiKey(envKey) };
-
-  return null;
 }
 
 export async function saveApiKey(apiKey: string): Promise<{ ok: true; hint: string } | { ok: false; reason: "encryption" | "format" }> {
@@ -75,7 +69,7 @@ export async function assistantPreferences(): Promise<{
   responsesModel: string;
   storeTranscripts: boolean;
   hint: string;
-  source: "account" | "env" | "none";
+  source: "account" | "none";
   canStoreKey: boolean;
 }> {
   const row = await getAiSettings();

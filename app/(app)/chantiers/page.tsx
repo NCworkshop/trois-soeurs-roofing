@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
+import { jobFilterFor } from "@/lib/access";
+import { requireUser } from "@/lib/auth";
+import { canUseOffice } from "@/lib/crew/roles";
 import { jobTypeLabel, priorityLabel, priorityRank } from "@/lib/labels";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
@@ -30,11 +33,12 @@ export default async function JobsPage({
 }) {
   await deferToRequest();
   const { t } = await getI18n();
+  const user = await requireUser();
   const query = await searchParams;
   const statut = statuses.find((status) => status === query.statut);
   const tri = query.tri === "recent" ? "recent" : "priorite";
   const jobs = await prisma.job.findMany({
-    where: statut ? { status: statut } : undefined,
+    where: { ...(statut ? { status: statut } : {}), ...jobFilterFor(user) },
     include: { client: true, address: true },
     orderBy: { updatedAt: "desc" },
   });
@@ -47,9 +51,11 @@ export default async function JobsPage({
     <main>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{t("nav.jobs")}</h1>
-        <Link href="/chantiers/nouveau" className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
-          {t("jobs.new")}
-        </Link>
+        {canUseOffice(user.role) ? (
+          <Link href="/chantiers/nouveau" className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
+            {t("jobs.new")}
+          </Link>
+        ) : null}
       </div>
 
       <div className="mt-6 flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
@@ -75,7 +81,7 @@ export default async function JobsPage({
       </div>
 
       {ordered.length === 0 ? (
-        <p className="mt-8 text-ink-soft">{t("jobs.empty")}</p>
+        <p className="mt-8 text-ink-soft">{canUseOffice(user.role) || user.role === "FOREMAN" ? t("jobs.empty") : t("crew.noneAssigned")}</p>
       ) : (
         <>
           <ul className="mt-6 space-y-3 md:hidden">

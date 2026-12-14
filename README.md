@@ -39,6 +39,18 @@ Il n'y a pas d'inscription publique. La page de connexion demande un nom d'utili
 
 `SESSION_SECRET` signe le cookie `httpOnly`, limité au chemin `/roofer`. En production, le démarrage s'arrête si `ROOFER_PASSWORD` est absent.
 
+Le démarrage ne supprime pas les autres comptes. Le patron crée les contremaîtres et les employés dans Équipe. Leur mot de passe est haché dans la base de cette installation. Un compte désactivé ne peut plus se connecter.
+
+## Une entreprise par déploiement
+
+`bricodev.com/roofer` est le tableau de bord d'une seule entreprise. La base SQLite de son volume `/data` contient ses utilisateurs, ses chantiers, ses pointages, sa boîte courriel et sa clé OpenAI. Rien de cela n'est partagé avec une autre entreprise.
+
+Une deuxième entreprise s'ajoute par un second service Railway : son propre volume `/data`, son propre `DATABASE_URL`, et ses propres `SESSION_SECRET`, `ROOFER_PASSWORD` et `EMAIL_ENCRYPTION_KEY`. Ne pas copier ces secrets. Ne pas faire pointer deux services vers le même fichier.
+
+Dans le Réglages de ce nouveau tableau de bord, coller la clé OpenAI de cette entreprise et connecter sa boîte. Les employés se créent dans Équipe. Il n'existe pas de variable `OPENAI_API_KEY` : une clé d'environnement serait la même pour chaque copie du service qui la recevrait.
+
+Une table d'entreprises dans la même base demanderait un filtre `companyId` sur chaque lecture. Une requête oubliée mélangerait les chantiers, les mots de passe et les clés. Un déploiement par entreprise évite ce mélange : la base ne peut contenir qu'une société.
+
 ## Scripts
 
 | Commande | Rôle |
@@ -99,13 +111,13 @@ Réglages, section Assistant IA :
 
 - Coller la clé de l'entreprise. Elle est chiffrée avec `AI_KEY_ENCRYPTION_KEY`, ou `EMAIL_ENCRYPTION_KEY` si la première est absente. L'écran ne montre que `sk-…` et les quatre derniers caractères.
 - Tester la connexion, remplacer ou supprimer la clé.
-- Si aucune clé n'est enregistrée, le serveur utilise `OPENAI_API_KEY`. Sinon l'assistant demande d'ajouter une clé.
+- Sans clé enregistrée dans Réglages, l'assistant ne démarre pas. Il n'y a pas de clé OpenAI dans l'environnement.
 - Choisir le modèle vocal (`gpt-live-1.1` ou `gpt-live-1`), la voix, et le modèle qui appelle les outils (`gpt-5.6-terra` par défaut, celui de l'exemple WebRTC officiel).
 - L'audio est traité par OpenAI, hors du Canada. Aucun son n'est stocké. Les transcriptions ne sont écrites que si l'option est cochée. Elle est décochée par défaut.
 
 Le navigateur envoie l'offre SDP à `POST /roofer/api/assistant/session`. Le serveur l'échange contre une réponse sur `POST https://api.openai.com/v1/live/sessions`, avec la clé dans l'en-tête `Authorization` seulement. Ce n'est pas le jeton éphémère de l'API Realtime (`/v1/realtime/client_secrets`), qui vise un autre modèle. Les outils (recherche, total, préparation d'une soumission, ajustement, envoi) passent par des routes authentifiées. Rien n'est enregistré ni envoyé avant une confirmation dite ou un bouton à l'écran.
 
-Pour obtenir une clé : [platform.openai.com/api-keys](https://platform.openai.com/api-keys), créer une clé secrète du projet, puis la coller dans Réglages ou la poser dans `OPENAI_API_KEY`.
+Pour obtenir une clé : [platform.openai.com/api-keys](https://platform.openai.com/api-keys), créer une clé secrète du projet de cette entreprise, puis la coller dans Réglages. Elle reste dans la base de cette installation.
 
 ## Courriel
 
@@ -182,8 +194,7 @@ Le service tourne sur Railway, avec Railpack (`railway.json`). Au démarrage, `n
 | `MS_OAUTH_CLIENT_SECRET` | secret client Entra (jamais dans le dépôt) |
 | `MS_OAUTH_TENANT` | facultatif, `common` par défaut |
 | `EMAIL_ENCRYPTION_KEY` | 32 octets en base64 ou 64 caractères hexadécimaux. Sert aussi à chiffrer la clé OpenAI si `AI_KEY_ENCRYPTION_KEY` est absente |
-| `AI_KEY_ENCRYPTION_KEY` | facultatif. Même format. Prioritaire pour la clé OpenAI |
-| `OPENAI_API_KEY` | facultatif. Clé de repli si Réglages n'en a pas |
+| `AI_KEY_ENCRYPTION_KEY` | facultatif. Même format. Prioritaire pour la clé OpenAI. Propre à cette entreprise |
 
 5. Onglet **Settings**, section **Networking**, cliquer **Generate Domain**.
 6. Redéployer le service une fois le volume et les variables en place (bouton **Deploy** / **Redeploy**), pour que SQLite et les photos soient créés sur `/data` et non sur le disque éphémère.
