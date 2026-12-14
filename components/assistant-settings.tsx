@@ -49,7 +49,7 @@ export function AssistantSettings({
       <form action={saveKey} className="mt-4 flex flex-wrap items-end gap-3">
         <label className="block min-w-64 flex-1 text-sm font-medium">
           {source === "account" ? t("assistant.replace") : t("assistant.key")}
-          <input name="apiKey" type="password" autoComplete="off" placeholder={t("assistant.keyHint")} className={fieldClass} />
+          <input name="apiKey" data-assistant="openai-key" type="password" autoComplete="off" placeholder={t("assistant.keyHint")} className={fieldClass} />
         </label>
         <button type="submit" disabled={keyPending || !canStoreKey} className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
           {source === "account" ? t("assistant.replace") : t("assistant.saveKey")}

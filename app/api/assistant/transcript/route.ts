@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { denyUnlessAdmin } from "@/lib/access";
+import { assistantApiUser } from "@/lib/access";
 import { getAiSettings } from "@/lib/assistant/secrets";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
-  const denied = await denyUnlessAdmin();
+  const gate = await assistantApiUser();
 
-  if (denied) return denied;
+  if (!gate.user) return gate.response;
 
   const settings = await getAiSettings();
 

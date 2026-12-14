@@ -11,6 +11,7 @@ export type VoiceSessionRequest = {
   voice: AssistantVoice;
   responsesModel: string;
   locale: AssistantLocale;
+  role: string;
 };
 
 export type VoiceSessionResult = { ok: true; sdp: string; sessionId: string } | { ok: false; status: number };

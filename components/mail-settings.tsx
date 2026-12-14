@@ -137,7 +137,7 @@ export function MailSettings({
         </label>
         <label className="block text-sm font-medium">
           {t("mail.password")}
-          <input name="password" type="password" autoComplete="current-password" required className={fieldClass} />
+          <input name="password" data-assistant="mail-password" type="password" autoComplete="current-password" required className={fieldClass} />
         </label>
         <label className="block text-sm font-medium">
           {t("mail.imapHost")}

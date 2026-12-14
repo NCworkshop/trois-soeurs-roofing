@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { denyUnlessAdmin } from "@/lib/access";
+import { assistantApiUser } from "@/lib/access";
 import { openAiVoiceProvider } from "@/lib/assistant/openai-live";
 import { assistantPreferences, resolveApiKey } from "@/lib/assistant/secrets";
 import { isLiveModel, isVoice } from "@/lib/assistant/catalog";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function POST(request: Request) {
-  const denied = await denyUnlessAdmin();
+  const gate = await assistantApiUser();
 
-  if (denied) return denied;
+  if (!gate.user) return gate.response;
 
   let body: { sdp?: unknown };
 
@@ -37,6 +37,7 @@ export async function POST(request: Request) {
     voice: isVoice(prefs.voice) ? prefs.voice : "brise",
     responsesModel: prefs.responsesModel,
     locale,
+    role: gate.user.role,
   });
 
   if (!result.ok) {

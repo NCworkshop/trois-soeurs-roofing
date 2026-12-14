@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { denyUnlessAdmin } from "@/lib/access";
+import { assistantApiUser } from "@/lib/access";
 import { assistantPreferences } from "@/lib/assistant/secrets";
 
 export async function GET() {
-  const denied = await denyUnlessAdmin();
+  const gate = await assistantApiUser();
 
-  if (denied) return denied;
+  if (!gate.user) return gate.response;
 
   const prefs = await assistantPreferences();
 

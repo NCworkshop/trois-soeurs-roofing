@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { applyAssistantUi, type UiCommand } from "@/components/assistant-ui";
 import { nearBottom, shouldAutoScroll } from "@/lib/assistant/scroll";
 import { withBasePath } from "@/lib/base-path";
 import { useLocale, useT } from "@/lib/i18n/client";
@@ -25,6 +27,7 @@ function MicIcon() {
 export function AssistantPanel() {
   const t = useT();
   const locale = useLocale();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
   const [storeTranscripts, setStoreTranscripts] = useState(false);
@@ -113,6 +116,11 @@ export function AssistantPanel() {
     });
   }
 
+  function followUi(ui: UiCommand | undefined) {
+    if (!ui) return;
+    applyAssistantUi(ui, (path) => router.push(path));
+  }
+
   async function runTool(name: string, args: unknown, callId: string) {
     setPhase("thinking");
     const response = await fetch(withBasePath("/api/assistant/tool"), {
@@ -120,7 +128,8 @@ export function AssistantPanel() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, arguments: args }),
     });
-    const result = (await response.json()) as { status?: string; summary?: string; confirmationId?: string };
+    const result = (await response.json()) as { status?: string; summary?: string; confirmationId?: string; ui?: UiCommand };
+    followUi(result.ui);
 
     if (result.status === "needs_confirmation" && result.confirmationId && result.summary) {
       setCards((current) => [...current, { id: result.confirmationId as string, summary: result.summary as string }]);
@@ -255,7 +264,8 @@ export function AssistantPanel() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ confirmationId: id }),
     });
-    const result = (await response.json()) as { summary?: string };
+    const result = (await response.json()) as { summary?: string; ui?: UiCommand };
+    followUi(result.ui);
     setCards((current) => current.filter((card) => card.id !== id));
     channel.current?.send(
       JSON.stringify({

@@ -46,15 +46,15 @@ export function MemberForm({
       ) : null}
       <label className="block text-sm font-medium">
         {t("team.name")}
-        <input name="name" required defaultValue={member?.name ?? ""} className={fieldClass} />
+        <input name="name" data-assistant="team-name" required defaultValue={member?.name ?? ""} className={fieldClass} />
       </label>
       <label className="block text-sm font-medium">
         {t("team.username")}
-        <input name="username" required autoCapitalize="none" defaultValue={member?.username ?? ""} className={fieldClass} />
+        <input name="username" data-assistant="team-username" required autoCapitalize="none" defaultValue={member?.username ?? ""} className={fieldClass} />
       </label>
       <label className="block text-sm font-medium">
         {t("team.password")}
-        <input name="password" type="password" autoComplete="new-password" required={!member} className={fieldClass} />
+        <input name="password" data-assistant="team-password" type="password" autoComplete="new-password" required={!member} className={fieldClass} />
         <span className="mt-1 block font-normal text-ink-soft">{t("team.passwordHint")}</span>
       </label>
       <label className="block text-sm font-medium">
@@ -69,14 +69,14 @@ export function MemberForm({
       </label>
       <label className="block text-sm font-medium">
         {t("team.hourly")}
-        <input name="hourly" inputMode="decimal" required defaultValue={member?.hourly ?? "0.00"} className={fieldClass} />
+        <input name="hourly" data-assistant="team-hourly" inputMode="decimal" required defaultValue={member?.hourly ?? "0.00"} className={fieldClass} />
         <span className="mt-1 block font-normal text-ink-soft">{t("team.hourlyHint")}</span>
       </label>
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" name="active" defaultChecked={member?.active ?? true} />
         {t("team.active")}
       </label>
-      <button type="submit" disabled={pending} className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+      <button type="submit" data-assistant="save-team" disabled={pending} className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
         {t("team.save")}
       </button>
     </form>

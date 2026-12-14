@@ -195,7 +195,7 @@ export default async function JobDetailPage({
         ) : (
           <form action={openMine?.jobId === job.id ? punchOut : punchIn}>
             <input type="hidden" name="jobId" value={job.id} />
-            <button type="submit" className="min-h-14 w-full rounded-md bg-copper px-4 text-lg font-semibold text-white sm:w-auto">
+            <button type="submit" data-assistant={openMine?.jobId === job.id ? "punch-out" : "punch-in"} className="min-h-14 w-full rounded-md bg-copper px-4 text-lg font-semibold text-white sm:w-auto">
               {openMine?.jobId === job.id ? t("crew.punchOut") : t("crew.punchIn")}
             </button>
           </form>
@@ -260,7 +260,7 @@ export default async function JobDetailPage({
           <input type="hidden" name="jobId" value={job.id} />
           <label className="block text-sm font-medium">
             {t("crew.workBody")}
-            <textarea name="body" required rows={3} className="mt-1 w-full rounded-md border border-line bg-white px-3 py-2" />
+            <textarea name="body" data-assistant="work-body" required rows={3} className="mt-1 w-full rounded-md border border-line bg-white px-3 py-2" />
           </label>
           <label className="block text-sm font-medium">
             {t("crew.photo")}
@@ -286,7 +286,7 @@ export default async function JobDetailPage({
             {t("crew.quantity")}
             <input name="quantity" inputMode="decimal" className="mt-1 w-full rounded-md border border-line bg-white px-3 py-2" />
           </label>
-          <button type="submit" className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
+          <button type="submit" data-assistant="work-save" className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
             {t("crew.workSave")}
           </button>
         </form>

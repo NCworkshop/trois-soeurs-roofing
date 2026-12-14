@@ -126,7 +126,7 @@ export function Shell({
         </header>
         <div className="px-4 py-6 md:px-8 md:py-8">{children}</div>
       </div>
-      {role === "ADMIN" ? <AssistantPanel /> : null}
+      <AssistantPanel />
       <IntroTutorial seen={introTutorialSeen} audience={audienceFor(role)} />
     </div>
   );

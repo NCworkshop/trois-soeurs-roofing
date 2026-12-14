@@ -37,4 +37,25 @@ describe("GPT-Live session body", () => {
 
     assert.match(String(body.session.instructions), /Speak English/);
   });
+
+  it("hides office tools from an employee", () => {
+    const body = liveSessionBody({ locale: "fr", sdp: "v=0", role: "EMPLOYEE" });
+    const names = (
+      (body.session.delegation as { responses: { tools: Array<{ name: string }> } }).responses.tools
+    ).map((tool) => tool.name);
+
+    assert.equal(names.includes("punch_in"), true);
+    assert.equal(names.includes("navigate"), true);
+    assert.equal(names.includes("create_user"), false);
+    assert.equal(names.includes("prepare_send"), false);
+    assert.equal(names.includes("export_payroll"), false);
+    assert.equal(names.includes("update_settings"), false);
+    assert.equal(names.includes("read_settings"), false);
+    assert.equal(encodedIncludesConfirm(body), false);
+  });
 });
+
+function encodedIncludesConfirm(body: { session: Record<string, unknown> }): boolean {
+  const tools = (body.session.delegation as { responses: { tools: Array<{ name: string }> } }).responses.tools;
+  return tools.some((tool) => tool.name === "confirm_pending");
+}

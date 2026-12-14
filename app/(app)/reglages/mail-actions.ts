@@ -7,7 +7,7 @@ import { encryptionReady } from "@/lib/mail/env";
 import { MailFailure } from "@/lib/mail/errors";
 import { probeImap } from "@/lib/mail/remote";
 import { probeMailbox, sendMailboxMessage, syncMailbox } from "@/lib/mail/sync";
-import { disconnectMailbox, saveImapAccount } from "@/lib/mail/store";
+import { disconnectMailbox, openMailbox, saveImapAccount } from "@/lib/mail/store";
 import { validEmail } from "@/lib/postal";
 import { prisma } from "@/lib/prisma";
 
@@ -38,7 +38,12 @@ export async function saveImapMailbox(_prev: MailFormState, formData: FormData):
 
   const email = text(formData, "email").toLowerCase();
   const username = text(formData, "username") || email;
-  const password = text(formData, "password");
+  let password = text(formData, "password");
+
+  if (!password) {
+    const existing = await openMailbox();
+    if (existing?.provider === "imap" && existing.password) password = existing.password;
+  }
   const imapHost = text(formData, "imapHost").toLowerCase();
   const smtpHost = text(formData, "smtpHost").toLowerCase();
   const imapPort = port(text(formData, "imapPort"), 993);

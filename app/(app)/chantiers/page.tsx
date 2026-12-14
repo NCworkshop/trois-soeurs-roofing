@@ -52,7 +52,7 @@ export default async function JobsPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{t("nav.jobs")}</h1>
         {canUseOffice(user.role) ? (
-          <Link href="/chantiers/nouveau" className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
+          <Link href="/chantiers/nouveau" data-assistant="new-job" className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
             {t("jobs.new")}
           </Link>
         ) : null}
