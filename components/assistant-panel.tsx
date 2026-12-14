@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { nearBottom, shouldAutoScroll } from "@/lib/assistant/scroll";
 import { withBasePath } from "@/lib/base-path";
 import { useLocale, useT } from "@/lib/i18n/client";
 
@@ -39,6 +40,9 @@ export function AssistantPanel() {
   const queue = useRef(Promise.resolve());
   const userBuffer = useRef("");
   const assistantBuffer = useRef("");
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  const transcriptEndRef = useRef<HTMLDivElement>(null);
+  const pinnedToBottom = useRef(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -272,6 +276,23 @@ export function AssistantPanel() {
     setCards((current) => current.filter((card) => card.id !== id));
   }
 
+  function onTranscriptScroll() {
+    const box = transcriptRef.current;
+    if (!box) return;
+    pinnedToBottom.current = nearBottom(box.scrollTop, box.scrollHeight, box.clientHeight);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const box = transcriptRef.current;
+    const end = transcriptEndRef.current;
+    if (!box || !end) return;
+    const latestRole = lines.at(-1)?.role ?? null;
+    if (!shouldAutoScroll({ nearBottom: pinnedToBottom.current, latestRole })) return;
+    if (latestRole === "user") pinnedToBottom.current = true;
+    box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+  }, [open, lines, cards, error, ready]);
+
   function speakGreeting() {
     const greeting = t("assistant.greeting");
 
@@ -304,12 +325,36 @@ export function AssistantPanel() {
               {t("assistant.close")}
             </button>
           </div>
-          <p className="mt-3 text-sm">{t("assistant.greeting")}</p>
-          {ready === false ? <p className="mt-2 text-sm text-ink-soft">{t("assistant.greetingHint")}</p> : null}
-          <p className="mt-2 text-sm text-ink-soft" role="status">
-            {label}
-          </p>
-          {error ? <p className="mt-2 text-sm text-copper">{error}</p> : null}
+          <div ref={transcriptRef} onScroll={onTranscriptScroll} className="mt-3 max-h-64 overflow-y-auto text-sm">
+            <p>{t("assistant.greeting")}</p>
+            {ready === false ? <p className="mt-2 text-ink-soft">{t("assistant.greetingHint")}</p> : null}
+            <p className="mt-2 text-ink-soft" role="status">
+              {label}
+            </p>
+            {error ? <p className="mt-2 text-copper">{error}</p> : null}
+            <ul className="mt-3 space-y-2">
+              {lines.map((line, index) => (
+                <li key={`${line.role}-${index}`} className={line.role === "user" ? "text-ink" : "text-ink-soft"}>
+                  {line.text}
+                </li>
+              ))}
+            </ul>
+            {cards.map((card) => (
+              <div key={card.id} className="mt-3 rounded-md border border-line bg-paper p-3">
+                <p className="font-medium">{t("assistant.confirmTitle")}</p>
+                <p className="mt-1">{card.summary}</p>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" className="rounded-md bg-copper px-3 py-1 text-white" onClick={() => void confirm(card.id)}>
+                    {t("assistant.confirm")}
+                  </button>
+                  <button type="button" className="rounded-md border border-line px-3 py-1" onClick={() => void cancel(card.id)}>
+                    {t("assistant.cancel")}
+                  </button>
+                </div>
+              </div>
+            ))}
+            <div ref={transcriptEndRef} />
+          </div>
           <div className="mt-3 flex gap-2 text-sm">
             <button
               type="button"
@@ -326,27 +371,6 @@ export function AssistantPanel() {
               {t("assistant.handsFree")}
             </button>
           </div>
-          <ul className="mt-3 max-h-48 space-y-2 overflow-y-auto text-sm">
-            {lines.map((line, index) => (
-              <li key={`${line.role}-${index}`} className={line.role === "user" ? "text-ink" : "text-ink-soft"}>
-                {line.text}
-              </li>
-            ))}
-          </ul>
-          {cards.map((card) => (
-            <div key={card.id} className="mt-3 rounded-md border border-line bg-paper p-3 text-sm">
-              <p className="font-medium">{t("assistant.confirmTitle")}</p>
-              <p className="mt-1">{card.summary}</p>
-              <div className="mt-2 flex gap-2">
-                <button type="button" className="rounded-md bg-copper px-3 py-1 text-white" onClick={() => void confirm(card.id)}>
-                  {t("assistant.confirm")}
-                </button>
-                <button type="button" className="rounded-md border border-line px-3 py-1" onClick={() => void cancel(card.id)}>
-                  {t("assistant.cancel")}
-                </button>
-              </div>
-            </div>
-          ))}
           <div className="mt-4 flex gap-2">
             {peer.current ? (
               <button type="button" className="rounded-md border border-line px-3 py-2 text-sm" onClick={stop}>
@@ -394,6 +418,7 @@ export function AssistantPanel() {
             return;
           }
 
+          pinnedToBottom.current = true;
           speakGreeting();
           setOpen(true);
         }}
