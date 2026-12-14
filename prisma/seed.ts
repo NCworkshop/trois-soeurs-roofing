@@ -171,6 +171,12 @@ async function main() {
     prisma.submission.count(),
   ]);
 
+  await prisma.companySettings.upsert({
+    where: { id: "default" },
+    update: {},
+    create: { id: "default", name: "Toitures Compagnons" },
+  });
+
   const account = await syncRooferAccount({ required: process.env.NODE_ENV === "production" });
 
   if (account.ok && account.created) {

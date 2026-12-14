@@ -10,3 +10,13 @@
   --color-panel: #e7e0d4;
   --color-card: #fffdf8;
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/status-badge";
+import { generateQuote } from "@/app/(app)/soumissions/actions";
 import { withBasePath } from "@/lib/base-path";
 import { formatDateTime } from "@/lib/format";
 import { jobTypeLabel, priorityLabel } from "@/lib/labels";
@@ -20,8 +21,15 @@ function photoSrc(photo: { id: string; url: string }): string {
   return photo.url;
 }
 
-export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function JobDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ envoye?: string }>;
+}) {
   const { id } = await params;
+  const query = await searchParams;
   const job = await prisma.job.findUnique({
     where: { id },
     include: {
@@ -44,6 +52,17 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <h1 className="text-3xl font-semibold tracking-tight">{job.client.name}</h1>
         <StatusBadge status={job.status} />
       </div>
+      {query.envoye === "1" ? (
+        <p role="status" className="mt-4 rounded-md border border-line bg-card px-3 py-2 text-sm">
+          {t("quote.sent")}
+        </p>
+      ) : null}
+      <form action={generateQuote} className="mt-6">
+        <input type="hidden" name="jobId" value={job.id} />
+        <button type="submit" className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
+          {t("quote.generate")}
+        </button>
+      </form>
       <dl className="mt-8 grid gap-4 sm:grid-cols-2">
         <Item label={t("jobs.columnAddress")} value={`${job.address.street}, ${job.address.city} ${job.address.postalCode}`} />
         <Item label={t("jobs.type")} value={jobTypeLabel(job.type)} />
