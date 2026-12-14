@@ -91,6 +91,22 @@ Les prix et les rendements se règlent dans Réglages. Le jeu de départ est ét
 
 Les avant-toits, le faîte et le périmètre sont estimés en traitant l'empreinte comme un carré de côté √(superficie au sol) : deux versants pour un pignon, quatre pour un toit en croupe.
 
+## Assistant vocal
+
+Un bouton micro est présent dans le tableau de bord. Il ouvre une session GPT-Live (`gpt-live-1.1` par défaut, voix `brise`) en WebRTC. La clé OpenAI ne quitte pas le serveur.
+
+Réglages, section Assistant IA :
+
+- Coller la clé de l'entreprise. Elle est chiffrée avec `AI_KEY_ENCRYPTION_KEY`, ou `EMAIL_ENCRYPTION_KEY` si la première est absente. L'écran ne montre que `sk-…` et les quatre derniers caractères.
+- Tester la connexion, remplacer ou supprimer la clé.
+- Si aucune clé n'est enregistrée, le serveur utilise `OPENAI_API_KEY`. Sinon l'assistant demande d'ajouter une clé.
+- Choisir le modèle vocal (`gpt-live-1.1` ou `gpt-live-1`), la voix, et le modèle qui appelle les outils (`gpt-5.6-terra` par défaut, celui de l'exemple WebRTC officiel).
+- L'audio est traité par OpenAI, hors du Canada. Aucun son n'est stocké. Les transcriptions ne sont écrites que si l'option est cochée. Elle est décochée par défaut.
+
+Le navigateur envoie l'offre SDP à `POST /roofer/api/assistant/session`. Le serveur l'échange contre une réponse sur `POST https://api.openai.com/v1/live/sessions`, avec la clé dans l'en-tête `Authorization` seulement. Ce n'est pas le jeton éphémère de l'API Realtime (`/v1/realtime/client_secrets`), qui vise un autre modèle. Les outils (recherche, total, préparation d'une soumission, ajustement, envoi) passent par des routes authentifiées. Rien n'est enregistré ni envoyé avant une confirmation dite ou un bouton à l'écran.
+
+Pour obtenir une clé : [platform.openai.com/api-keys](https://platform.openai.com/api-keys), créer une clé secrète du projet, puis la coller dans Réglages ou la poser dans `OPENAI_API_KEY`.
+
 ## Courriel
 
 Réglages, section Courriel, relie la boîte du couvreur. Une seule boîte est active. Les jetons et le mot de passe d'application sont chiffrés (AES-256-GCM) avec `EMAIL_ENCRYPTION_KEY`. Ils ne sont pas journalisés.
@@ -165,7 +181,9 @@ Le service tourne sur Railway, avec Railpack (`railway.json`). Au démarrage, `n
 | `MS_OAUTH_CLIENT_ID` | ID d'application Entra pour Outlook |
 | `MS_OAUTH_CLIENT_SECRET` | secret client Entra (jamais dans le dépôt) |
 | `MS_OAUTH_TENANT` | facultatif, `common` par défaut |
-| `EMAIL_ENCRYPTION_KEY` | 32 octets en base64 ou 64 caractères hexadécimaux |
+| `EMAIL_ENCRYPTION_KEY` | 32 octets en base64 ou 64 caractères hexadécimaux. Sert aussi à chiffrer la clé OpenAI si `AI_KEY_ENCRYPTION_KEY` est absente |
+| `AI_KEY_ENCRYPTION_KEY` | facultatif. Même format. Prioritaire pour la clé OpenAI |
+| `OPENAI_API_KEY` | facultatif. Clé de repli si Réglages n'en a pas |
 
 5. Onglet **Settings**, section **Networking**, cliquer **Generate Domain**.
 6. Redéployer le service une fois le volume et les variables en place (bouton **Deploy** / **Redeploy**), pour que SQLite et les photos soient créés sur `/data` et non sur le disque éphémère.
