@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import { jobTypeLabel, priorityLabel } from "@/lib/labels";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { deferToRequest } from "@/lib/request";
 
 export const metadata: Metadata = {
   title: t("jobs.detail"),
@@ -28,6 +29,7 @@ export default async function JobDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ envoye?: string }>;
 }) {
+  await deferToRequest();
   const { id } = await params;
   const query = await searchParams;
   const job = await prisma.job.findUnique({

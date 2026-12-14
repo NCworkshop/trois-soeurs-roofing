@@ -7,6 +7,7 @@ import { formatDateTime } from "@/lib/format";
 import { jobTypeLabel } from "@/lib/labels";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { deferToRequest } from "@/lib/request";
 import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
+  await deferToRequest();
   const { id } = await params;
   const submission = await prisma.submission.findUnique({
     where: { id },

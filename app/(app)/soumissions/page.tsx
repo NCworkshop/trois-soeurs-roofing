@@ -4,12 +4,14 @@ import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { deferToRequest } from "@/lib/request";
 
 export const metadata: Metadata = {
   title: t("nav.quotes"),
 };
 
 export default async function QuotesPage() {
+  await deferToRequest();
   const submissions = await prisma.submission.findMany({
     orderBy: { createdAt: "desc" },
     include: { job: { include: { client: true } } },

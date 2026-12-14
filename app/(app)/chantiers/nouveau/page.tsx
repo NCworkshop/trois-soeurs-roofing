@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { JobForm } from "@/components/job-form";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { deferToRequest } from "@/lib/request";
 
 export const metadata: Metadata = {
   title: t("jobs.new"),
 };
 
 export default async function NewJobPage() {
+  await deferToRequest();
   const clients = await prisma.client.findMany({
     orderBy: { name: "asc" },
     include: { addresses: { orderBy: { city: "asc" } } },

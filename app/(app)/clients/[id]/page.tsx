@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/status-badge";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { deferToRequest } from "@/lib/request";
 
 export const metadata: Metadata = {
   title: t("clients.title"),
 };
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
+  await deferToRequest();
   const { id } = await params;
   const client = await prisma.client.findUnique({
     where: { id },

@@ -4,6 +4,7 @@ import { statusLabel } from "@/lib/labels";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { deferToRequest } from "@/lib/request";
 
 const statuses = ["DRAFT", "SUBMITTED", "SENT", "WON", "LOST"] as const;
 
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardPage() {
+  await deferToRequest();
   const user = await requireUser();
   const grouped = await prisma.job.groupBy({
     by: ["status"],

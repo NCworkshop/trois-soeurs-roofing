@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { jobTypeLabel, priorityLabel, priorityRank } from "@/lib/labels";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { deferToRequest } from "@/lib/request";
 
 const statuses = ["DRAFT", "SUBMITTED", "SENT", "WON", "LOST"] as const;
 
@@ -26,6 +27,7 @@ export default async function JobsPage({
 }: {
   searchParams: Promise<{ statut?: string; tri?: string }>;
 }) {
+  await deferToRequest();
   const query = await searchParams;
   const statut = statuses.find((status) => status === query.statut);
   const tri = query.tri === "recent" ? "recent" : "priorite";

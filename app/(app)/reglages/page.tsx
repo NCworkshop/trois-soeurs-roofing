@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SettingsForm } from "@/components/settings-form";
 import { t } from "@/lib/i18n";
+import { deferToRequest } from "@/lib/request";
 import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SettingsPage() {
+  await deferToRequest();
   const settings = await getSettings();
 
   return (
