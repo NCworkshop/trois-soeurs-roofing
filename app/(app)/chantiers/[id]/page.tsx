@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MailThread } from "@/components/mail-thread";
 import { StatusBadge } from "@/components/status-badge";
 import { withBasePath } from "@/lib/base-path";
 import { formatDateTime } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { jobTypeLabel, priorityLabel } from "@/lib/labels";
+import { syncMailboxIfStale } from "@/lib/mail/sync";
 import { prisma } from "@/lib/prisma";
 import { deferToRequest } from "@/lib/request";
 
@@ -27,12 +29,13 @@ export default async function JobDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ envoye?: string }>;
+  searchParams: Promise<{ envoye?: string; courriel?: string }>;
 }) {
   await deferToRequest();
   const { t, locale } = await getI18n();
   const { id } = await params;
   const query = await searchParams;
+  await syncMailboxIfStale();
   const job = await prisma.job.findUnique({
     where: { id },
     include: {
@@ -43,6 +46,11 @@ export default async function JobDetailPage({
   });
 
   if (!job) notFound();
+
+  const messages = await prisma.mailMessage.findMany({
+    where: { clientId: job.clientId },
+    orderBy: { sentAt: "asc" },
+  });
 
   return (
     <main>
@@ -57,7 +65,7 @@ export default async function JobDetailPage({
       </div>
       {query.envoye === "1" ? (
         <p role="status" className="mt-4 rounded-md border border-line bg-card px-3 py-2 text-sm">
-          {t("quote.sent")}
+          {query.courriel === "manuel" ? t("mail.sentStub") : t("quote.sent")}
         </p>
       ) : null}
       <p className="mt-6">
@@ -95,6 +103,7 @@ export default async function JobDetailPage({
           </ul>
         )}
       </section>
+      <MailThread messages={messages} clientId={job.clientId} jobId={job.id} />
     </main>
   );
 }

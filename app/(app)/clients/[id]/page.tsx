@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MailThread } from "@/components/mail-thread";
 import { StatusBadge } from "@/components/status-badge";
 import { getI18n } from "@/lib/i18n/server";
+import { syncMailboxIfStale } from "@/lib/mail/sync";
 import { prisma } from "@/lib/prisma";
 import { deferToRequest } from "@/lib/request";
 
@@ -15,6 +17,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   await deferToRequest();
   const { t } = await getI18n();
   const { id } = await params;
+  await syncMailboxIfStale();
   const client = await prisma.client.findUnique({
     where: { id },
     include: {
@@ -27,6 +30,11 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   });
 
   if (!client) notFound();
+
+  const messages = await prisma.mailMessage.findMany({
+    where: { clientId: client.id },
+    orderBy: { sentAt: "asc" },
+  });
 
   return (
     <main>
@@ -69,6 +77,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </ul>
         )}
       </section>
+      <MailThread messages={messages} clientId={client.id} jobId={client.jobs[0]?.id ?? ""} />
     </main>
   );
 }

@@ -31,6 +31,7 @@ model Client {
   phone     String
   addresses Address[]
   jobs      Job[]
+  messages  MailMessage[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 }
@@ -67,6 +68,7 @@ model Job {
   address     Address      @relation(fields: [addressId], references: [id], onDelete: Restrict)
   photos      JobPhoto[]
   submissions Submission[]
+  messages    MailMessage[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
@@ -120,6 +122,54 @@ model CompanySettings {
   pricingJson String   @default("")
   createdAt   DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// One mailbox for the roofer. Tokens and the app password are AES-GCM ciphertext.
+model MailAccount {
+  id              String        @id @default("default")
+  provider        String        @default("")
+  email           String        @default("")
+  status          String        @default("")
+  accessTokenEnc  String        @default("")
+  refreshTokenEnc String        @default("")
+  passwordEnc     String        @default("")
+  tokenExpiresAt  DateTime?
+  imapHost        String        @default("")
+  imapPort        Int           @default(993)
+  smtpHost        String        @default("")
+  smtpPort        Int           @default(587)
+  username        String        @default("")
+  lastSyncAt      DateTime?
+  lastError       String        @default("")
+  messages        MailMessage[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+/// A message pulled from the mailbox, or sent from the dashboard.
+model MailMessage {
+  id           String      @id @default(cuid())
+  accountId    String
+  account      MailAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  externalId   String
+  threadId     String      @default("")
+  direction    String      @default("in")
+  fromAddress  String
+  toAddress    String
+  subject      String      @default("")
+  snippet      String      @default("")
+  sentAt       DateTime
+  clientId     String?
+  client       Client?     @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  jobId        String?
+  job          Job?        @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  submissionId String?
+  createdAt    DateTime    @default(now())
+
+  @@unique([accountId, externalId])
+  @@index([clientId])
+  @@index([jobId])
+  @@index([sentAt])
 }
 
 enum JobType {
