@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookieSecure, requireUser } from "@/lib/auth";
@@ -49,6 +50,38 @@ export async function savePricing(_prev: SettingsState, formData: FormData): Pro
   });
 
   return { saved: true };
+}
+
+export async function completeIntroTutorial(): Promise<void> {
+  await requireUser();
+  await getSettings();
+  await prisma.companySettings.update({
+    where: { id: "default" },
+    data: { introTutorialSeen: true },
+  });
+  revalidatePath("/", "layout");
+}
+
+export async function setIntroTutorialSeen(formData: FormData): Promise<void> {
+  await requireUser();
+  await getSettings();
+  await prisma.companySettings.update({
+    where: { id: "default" },
+    data: { introTutorialSeen: formData.get("seen") === "on" },
+  });
+  revalidatePath("/", "layout");
+  revalidatePath("/reglages");
+}
+
+export async function replayIntroTutorial(): Promise<void> {
+  await requireUser();
+  await getSettings();
+  await prisma.companySettings.update({
+    where: { id: "default" },
+    data: { introTutorialSeen: false },
+  });
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
 }
 
 export async function setLocale(formData: FormData): Promise<void> {

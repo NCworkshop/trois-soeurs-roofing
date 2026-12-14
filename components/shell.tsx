@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
 import { AssistantPanel } from "@/components/assistant-panel";
+import { IntroTutorial } from "@/components/intro-tutorial";
 import { useT } from "@/lib/i18n/client";
 
 const links = [
@@ -23,7 +24,15 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Shell({ name, children }: { name: string; children: ReactNode }) {
+export function Shell({
+  name,
+  introTutorialSeen,
+  children,
+}: {
+  name: string;
+  introTutorialSeen: boolean;
+  children: ReactNode;
+}) {
   const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -99,6 +108,7 @@ export function Shell({ name, children }: { name: string; children: ReactNode })
         <div className="px-4 py-6 md:px-8 md:py-8">{children}</div>
       </div>
       <AssistantPanel />
+      <IntroTutorial seen={introTutorialSeen} />
     </div>
   );
 }

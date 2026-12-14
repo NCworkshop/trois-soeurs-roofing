@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
 
 type Phase = "closed" | "idle" | "connecting" | "listening" | "speaking" | "thinking";
 
@@ -10,8 +10,20 @@ type Card = { id: string; summary: string };
 
 type StatusPayload = { ready?: boolean; storeTranscripts?: boolean };
 
+function MicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+      <path
+        fill="currentColor"
+        d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"
+      />
+    </svg>
+  );
+}
+
 export function AssistantPanel() {
   const t = useT();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
   const [storeTranscripts, setStoreTranscripts] = useState(false);
@@ -260,6 +272,17 @@ export function AssistantPanel() {
     setCards((current) => current.filter((card) => card.id !== id));
   }
 
+  function speakGreeting() {
+    const greeting = t("assistant.greeting");
+
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+    const utterance = new SpeechSynthesisUtterance(greeting);
+    utterance.lang = locale === "en" ? "en-CA" : "fr-CA";
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }
+
   const label =
     phase === "connecting"
       ? t("assistant.connecting")
@@ -277,11 +300,12 @@ export function AssistantPanel() {
         <section className="w-[min(24rem,calc(100vw-2rem))] rounded-md border border-line bg-card p-4 shadow-lg">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">{t("assistant.title")}</h2>
-            <button type="button" className="text-sm text-copper" onClick={() => { stop(); setOpen(false); }}>
+            <button type="button" className="text-sm text-copper" onClick={() => { window.speechSynthesis?.cancel(); stop(); setOpen(false); }}>
               {t("assistant.close")}
             </button>
           </div>
-          {ready === false ? <p className="mt-3 text-sm text-copper">{t("assistant.noKey")}</p> : null}
+          <p className="mt-3 text-sm">{t("assistant.greeting")}</p>
+          {ready === false ? <p className="mt-2 text-sm text-ink-soft">{t("assistant.greetingHint")}</p> : null}
           <p className="mt-2 text-sm text-ink-soft" role="status">
             {label}
           </p>
@@ -332,9 +356,11 @@ export function AssistantPanel() {
               <button
                 type="button"
                 disabled={ready === false}
-                className="rounded-md bg-copper px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-copper px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                aria-label={t("assistant.mic")}
                 onClick={() => void connect()}
               >
+                <MicIcon />
                 {t("assistant.mic")}
               </button>
             )}
@@ -358,10 +384,21 @@ export function AssistantPanel() {
       ) : null}
       <button
         type="button"
-        className="rounded-full bg-copper px-4 py-3 text-sm font-semibold text-white shadow"
+        className="inline-flex items-center gap-2 rounded-full bg-copper px-4 py-3 text-sm font-semibold text-white shadow"
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        aria-label={t("assistant.mic")}
+        onClick={() => {
+          if (open) {
+            window.speechSynthesis?.cancel();
+            setOpen(false);
+            return;
+          }
+
+          speakGreeting();
+          setOpen(true);
+        }}
       >
+        <MicIcon />
         {t("assistant.mic")}
       </button>
     </div>

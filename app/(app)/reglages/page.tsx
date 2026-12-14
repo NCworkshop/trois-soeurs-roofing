@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setLocale } from "@/app/(app)/reglages/actions";
+import { replayIntroTutorial, setIntroTutorialSeen, setLocale } from "@/app/(app)/reglages/actions";
 import { AssistantSettings } from "@/components/assistant-settings";
 import { MailSettings } from "@/components/mail-settings";
 import { PricingForm } from "@/components/pricing-form";
@@ -36,6 +36,23 @@ export default async function SettingsPage({
   return (
     <main>
       <h1 className="text-3xl font-semibold tracking-tight">{t("settings.title")}</h1>
+      <section className="mt-6 max-w-xl rounded-md border border-line bg-card p-4">
+        <form action={setIntroTutorialSeen} className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" name="seen" defaultChecked={settings.introTutorialSeen} />
+            {t("tutorial.seen")}
+          </label>
+          <button type="submit" className="rounded-md border border-line bg-white px-3 py-2 text-sm font-semibold">
+            {t("tutorial.save")}
+          </button>
+        </form>
+        <p className="mt-2 text-sm text-ink-soft">{t("tutorial.seenHint")}</p>
+        <form action={replayIntroTutorial} className="mt-3">
+          <button type="submit" className="text-sm font-semibold text-copper underline-offset-4 hover:underline">
+            {t("tutorial.replay")}
+          </button>
+        </form>
+      </section>
       <section className="mt-8 max-w-xl">
         <h2 className="text-xl font-semibold">{t("settings.language")}</h2>
         <p className="mt-2 text-ink-soft">{t("settings.languageIntro")}</p>
@@ -58,6 +75,7 @@ export default async function SettingsPage({
           </button>
         </form>
       </section>
+      <div id="assistant" className="scroll-mt-24">
       <AssistantSettings
         hint={assistant.hint}
         source={assistant.source}
@@ -67,6 +85,8 @@ export default async function SettingsPage({
         responsesModel={assistant.responsesModel}
         storeTranscripts={assistant.storeTranscripts}
       />
+      </div>
+      <div id="courriel" className="scroll-mt-24">
       <MailSettings
         account={account}
         encryptionReady={encryptionReady()}
@@ -74,7 +94,8 @@ export default async function SettingsPage({
         microsoftReady={microsoftReady()}
         notice={notice}
       />
-      <section className="mt-12">
+      </div>
+      <section id="entreprise" className="mt-12 scroll-mt-24">
         <p className="text-ink-soft">{t("settings.intro")}</p>
         <SettingsForm
           name={settings.name}
@@ -83,7 +104,9 @@ export default async function SettingsPage({
           tvqNumber={settings.tvqNumber}
         />
       </section>
-      <PricingForm pricing={settings.pricing} />
+      <div id="prix" className="scroll-mt-24">
+        <PricingForm pricing={settings.pricing} />
+      </div>
     </main>
   );
 }

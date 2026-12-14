@@ -312,7 +312,9 @@ export const en = {
     voiceWillow: "Willow",
     open: "Open the assistant",
     close: "Close the assistant",
-    mic: "Microphone",
+    mic: "AI assistant",
+    greeting: "Hello, I am your AI assistant",
+    greetingHint: "To let me answer, add your OpenAI key in Settings.",
     push: "Push to talk",
     handsFree: "Hands-free",
     hold: "Hold to talk",
@@ -380,6 +382,37 @@ export const en = {
     providerGmail: "Gmail",
     providerMicrosoft: "Outlook / Microsoft 365",
     providerImap: "IMAP / SMTP",
+  },
+  tutorial: {
+    seen: "Introductory tutorial already seen",
+    seenHint: "Uncheck this box to see it again on the next visit to the dashboard.",
+    save: "Save",
+    replay: "Replay the tutorial",
+    skip: "Skip the tutorial",
+    next: "Next",
+    back: "Back",
+    done: "Finish",
+    step: "Step {current} of {total}",
+    openSection: "Open this section",
+    speaker: "Assistant",
+    welcomeTitle: "Welcome",
+    welcomeBody:
+      "I am the Toitures Compagnons assistant. I will show only what you need to start: the company, the prices, the OpenAI key, and email. You can skip at any time.",
+    companyTitle: "The company on the quote",
+    companyBody:
+      "In Settings, enter the company name, the RBQ licence, and the GST and QST numbers. They appear on every quote.",
+    pricingTitle: "The starting prices",
+    pricingBody:
+      "The rates, waste, and markup drive the automatic calculation. They are default values to adjust, not market prices. Set them once before a real quote.",
+    assistantTitle: "The voice assistant key",
+    assistantBody:
+      "To talk to me with the microphone, paste your OpenAI key in AI assistant. It stays encrypted on the server. Test the connection checks the key without showing it.",
+    mailTitle: "The roofer's mailbox",
+    mailBody:
+      "Connect Gmail, Outlook, or an IMAP account in Email. Quotes then leave from your mailbox. Without a connection, they are marked sent, but the message is not delivered.",
+    finishTitle: "You can start",
+    finishBody:
+      "Open a job, then generate a quote. The automatic calculation starts from the address. Roofer Compagnon comes later. You can replay this tutorial in Settings.",
   },
   settings: {
     title: "Settings",

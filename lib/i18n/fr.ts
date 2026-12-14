@@ -310,7 +310,9 @@ export const fr = {
     voiceWillow: "Willow",
     open: "Ouvrir l'assistant",
     close: "Fermer l'assistant",
-    mic: "Microphone",
+    mic: "Assistant IA",
+    greeting: "Bonjour, je suis votre assistant IA",
+    greetingHint: "Pour que je puisse vous répondre, ajoutez votre clé OpenAI dans Réglages.",
     push: "Appuyer pour parler",
     handsFree: "Mains libres",
     hold: "Maintenir pour parler",
@@ -380,6 +382,37 @@ export const fr = {
     providerGmail: "Gmail",
     providerMicrosoft: "Outlook / Microsoft 365",
     providerImap: "IMAP / SMTP",
+  },
+  tutorial: {
+    seen: "Tutoriel d'introduction déjà vu",
+    seenHint: "Décochez cette case pour le revoir à la prochaine visite du tableau de bord.",
+    save: "Enregistrer",
+    replay: "Relancer le tutoriel",
+    skip: "Passer le tutoriel",
+    next: "Suivant",
+    back: "Retour",
+    done: "Terminer",
+    step: "Étape {current} sur {total}",
+    openSection: "Ouvrir cette section",
+    speaker: "Assistant",
+    welcomeTitle: "Bienvenue",
+    welcomeBody:
+      "Je suis l'assistant de Toitures Compagnons. Je vous montre seulement ce qu'il faut pour commencer : l'entreprise, les prix, la clé OpenAI et le courriel. Vous pouvez passer à tout moment.",
+    companyTitle: "L'entreprise sur la soumission",
+    companyBody:
+      "Dans Réglages, inscrivez le nom de l'entreprise, la licence RBQ et les numéros de TPS et de TVQ. Ces renseignements figurent sur chaque soumission.",
+    pricingTitle: "Les prix de départ",
+    pricingBody:
+      "Les taux, la perte et la marge servent au calcul automatique. Ce sont des valeurs par défaut, à ajuster, pas des prix du marché. Réglez-les une fois avant une vraie soumission.",
+    assistantTitle: "La clé de l'assistant vocal",
+    assistantBody:
+      "Pour me parler au micro, collez votre clé OpenAI dans Assistant IA. Elle reste chiffrée sur le serveur. Tester la connexion vérifie la clé sans l'afficher.",
+    mailTitle: "Le courriel du couvreur",
+    mailBody:
+      "Connectez Gmail, Outlook ou un compte IMAP dans Courriel. Les soumissions partent alors de votre boîte. Sans connexion, elles sont marquées envoyées, mais le message n'est pas transmis.",
+    finishTitle: "Vous pouvez commencer",
+    finishBody:
+      "Ouvrez un chantier, puis générez une soumission. Le calcul automatique part de l'adresse. Roofer Compagnon viendra plus tard. Vous pouvez relancer ce tutoriel dans Réglages.",
   },
   settings: {
     title: "Réglages",
