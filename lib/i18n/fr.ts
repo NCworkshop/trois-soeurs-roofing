@@ -128,6 +128,14 @@ export const fr = {
     saved: "Réglages enregistrés.",
     companyRequired: "Le nom de l'entreprise est requis.",
   },
+  clients: {
+    title: "Clients",
+    empty: "Aucun client pour le moment.",
+    jobs: "Chantiers",
+    none: "Ce client n'a pas encore de chantier.",
+    contact: "Coordonnées",
+    back: "Clients",
+  },
   photos: {
     alt: "Photo du chantier",
   },
