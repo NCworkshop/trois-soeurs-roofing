@@ -28,6 +28,14 @@ function read(path: string): string {
   return value;
 }
 
-export function t(key: MessageKey): string {
-  return read(key);
+export function t(key: MessageKey, vars?: Record<string, string | number>): string {
+  const value = read(key);
+
+  if (!vars) {
+    return value;
+  }
+
+  return value.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in vars ? String(vars[name]) : match,
+  );
 }

@@ -7,4 +7,16 @@
   --color-ink-soft: #44403c;
   --color-copper: #9a3412;
   --color-line: #e6dfd4;
+  --color-panel: #e7e0d4;
+  --color-card: #fffdf8;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
 }

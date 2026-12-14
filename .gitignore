@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# uploaded chantier photos
+/uploads
+
 # sqlite (local v1 database)
 *.db
 *.db-journal
@@ -42,9 +45,6 @@ yarn-error.log*
 
 # prisma client generated from schema
 /lib/generated
-
-# vercel
-.vercel
 
 # typescript
 *.tsbuildinfo

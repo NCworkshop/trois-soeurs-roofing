@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { JobForm } from "@/components/job-form";
+import { t } from "@/lib/i18n";
+import { prisma } from "@/lib/prisma";
+import { deferToRequest } from "@/lib/request";
+
+export const metadata: Metadata = {
+  title: t("jobs.new"),
+};
+
+export default async function NewJobPage() {
+  await deferToRequest();
+  const clients = await prisma.client.findMany({
+    orderBy: { name: "asc" },
+    include: { addresses: { orderBy: { city: "asc" } } },
+  });
+
+  return (
+    <main>
+      <h1 className="text-3xl font-semibold tracking-tight">{t("jobs.new")}</h1>
+      <JobForm
+        clients={clients.map((client) => ({
+          id: client.id,
+          name: client.name,
+          addresses: client.addresses.map((address) => ({
+            id: address.id,
+            label: `${address.street}, ${address.city} ${address.postalCode}`,
+          })),
+        }))}
+      />
+    </main>
+  );
+}

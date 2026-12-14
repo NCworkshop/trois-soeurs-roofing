@@ -13,6 +13,16 @@ datasource db {
   provider = "sqlite"
 }
 
+/// The single roofer account. There is no public signup.
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 /// Property owner. One client can have several buildings.
 model Client {
   id        String    @id @default(cuid())
@@ -77,18 +87,29 @@ model JobPhoto {
   @@index([jobId])
 }
 
-/// A soumission sent for a job. A job can be sent more than once.
+/// A soumission prepared from a job. sentAt stays empty until the email stub runs.
 model Submission {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   jobId     String
-  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  sentAt    DateTime
-  emailTo   String
+  job       Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  sentAt    DateTime?
+  emailTo   String?
   pdfUrl    String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@index([jobId])
+}
+
+/// Singleton company profile printed on a soumission.
+model CompanySettings {
+  id        String   @id @default("default")
+  name      String
+  rbqNumber String   @default("")
+  tpsNumber String   @default("")
+  tvqNumber String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum JobType {

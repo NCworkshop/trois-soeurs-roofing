@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
-import { withBasePath } from "@/lib/base-path";
 import { htmlLang, t } from "@/lib/i18n";
 import "./globals.css";
 
@@ -12,12 +11,8 @@ const sans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://bricodev.com"),
   title: t("meta.title"),
   description: t("meta.description"),
-  alternates: {
-    canonical: withBasePath("/"),
-  },
 };
 
 export default function RootLayout({
