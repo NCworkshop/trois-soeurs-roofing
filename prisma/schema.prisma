@@ -1,0 +1,113 @@
+// SQLite has no native ENUM or array type.
+// Each enum is a Prisma enum stored as TEXT. The migration does not add a
+// CHECK constraint: the Prisma client rejects unknown values, but raw SQL
+// can still insert a bad string.
+// Photo URLs are JobPhoto rows (one URL per row), not a JSON array.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// Property owner. One client can have several buildings.
+model Client {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  addresses Address[]
+  jobs      Job[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+/// Civic address of a building.
+/// clientId is the owner. A job points at the worksite with addressId and
+/// must use an address of the same client. SQLite cannot express that
+/// cross-table rule; the seed checks it, and intake will too.
+model Address {
+  id         String   @id @default(cuid())
+  street     String
+  city       String
+  postalCode String
+  latitude   Float?
+  longitude  Float?
+  clientId   String
+  client     Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  jobs       Job[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([clientId])
+}
+
+model Job {
+  id          String       @id @default(cuid())
+  type        JobType
+  status      JobStatus    @default(DRAFT)
+  priority    JobPriority  @default(NORMAL)
+  description String
+  clientId    String
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  addressId   String
+  address     Address      @relation(fields: [addressId], references: [id], onDelete: Restrict)
+  photos      JobPhoto[]
+  submissions Submission[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([clientId])
+  @@index([addressId])
+  @@index([status])
+}
+
+/// One row per photo URL.
+model JobPhoto {
+  id        String   @id @default(cuid())
+  url       String
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([jobId])
+}
+
+/// A soumission sent for a job. A job can be sent more than once.
+model Submission {
+  id        String   @id @default(cuid())
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  sentAt    DateTime
+  emailTo   String
+  pdfUrl    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([jobId])
+}
+
+enum JobType {
+  ROOF_REPAIR
+  REPLACEMENT
+  INSPECTION
+}
+
+enum JobStatus {
+  DRAFT
+  SUBMITTED
+  SENT
+  WON
+  LOST
+}
+
+enum JobPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}

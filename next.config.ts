@@ -4,6 +4,7 @@ import { BASE_PATH } from "./lib/base-path";
 const nextConfig: NextConfig = {
   basePath: BASE_PATH,
   reactStrictMode: true,
+  serverExternalPackages: ["better-sqlite3"],
 };
 
 export default nextConfig;

@@ -32,6 +32,16 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# sqlite (local v1 database)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# prisma client generated from schema
+/lib/generated
 
 # vercel
 .vercel
