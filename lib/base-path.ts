@@ -1,5 +1,5 @@
 /**
- * Public prefix for this app on bricodev.com.
+ * Public path prefix. The app is served at <railway-host>/roofer.
  * next.config imports BASE_PATH so next/link, next/image, and the
  * navigation helpers prefix every internal URL.
  * Call withBasePath only for URLs those helpers do not touch
