@@ -91,6 +91,56 @@ Les prix et les rendements se règlent dans Réglages. Le jeu de départ est ét
 
 Les avant-toits, le faîte et le périmètre sont estimés en traitant l'empreinte comme un carré de côté √(superficie au sol) : deux versants pour un pignon, quatre pour un toit en croupe.
 
+## Courriel
+
+Réglages, section Courriel, relie la boîte du couvreur. Une seule boîte est active. Les jetons et le mot de passe d'application sont chiffrés (AES-256-GCM) avec `EMAIL_ENCRYPTION_KEY`. Ils ne sont pas journalisés.
+
+Trois connexions :
+
+- Gmail, OAuth 2.0, accès hors ligne, portées `gmail.readonly` et `gmail.send`.
+- Outlook / Microsoft 365, plateforme d'identité Microsoft, portées `Mail.Read`, `Mail.Send`, `offline_access` et `User.Read`, via Microsoft Graph. Le locataire est `MS_OAUTH_TENANT`, ou `common` s'il est absent.
+- IMAP / SMTP, avec hôte, port, utilisateur et mot de passe d'application.
+
+La relève se fait avec le bouton « Relever le courriel », et toute seule si la dernière relève date de plus de quinze minutes, à l'ouverture d'un chantier, d'un client ou des réglages. Un message est rattaché au client dont l'adresse est l'expéditeur ou un destinataire, puis au chantier le plus récent de ce client. Le fil s'affiche sur la fiche du client et sur ses chantiers.
+
+Si une boîte est connectée, l'envoi d'une soumission part de cette boîte. Un PDF est joint quand `pdfUrl` est une adresse http(s) lisible. Sinon, le journal actuel reste en place et le chantier affiche : « Aucun courriel n'est connecté. La soumission est marquée envoyée, mais le message n'a pas été transmis. »
+
+Les jetons d'accès sont renouvelés automatiquement.
+
+### Google Cloud
+
+Les portées Gmail sont restreintes. En production, Google demande une vérification de l'application. En mode test, jusqu'à 100 utilisateurs inscrits comme testeurs peuvent se connecter.
+
+1. Ouvrir [Google Cloud Console](https://console.cloud.google.com/), choisir ou créer un projet, et activer la facturation si elle ne l'est pas déjà.
+2. API et services, Bibliothèque. Activer **Gmail API**.
+3. API et services, Écran de consentement OAuth. Type externe, ajouter l'adresse du couvreur comme utilisateur test tant que l'application n'est pas vérifiée.
+4. API et services, Identifiants, Créer un identifiant, ID client OAuth, type Application Web.
+5. URI de redirection autorisés :
+
+   - `https://toitures-compagnons-web-production.up.railway.app/roofer/api/courriel/google/callback`
+   - `https://bricodev.com/roofer/api/courriel/google/callback`
+   - `http://localhost:3000/roofer/api/courriel/google/callback` pour le développement
+
+6. Copier l'ID client et le secret dans `GOOGLE_OAUTH_CLIENT_ID` et `GOOGLE_OAUTH_CLIENT_SECRET`.
+
+### Microsoft Entra (Azure)
+
+1. Ouvrir le [portail Azure](https://portal.azure.com/), Microsoft Entra ID, Inscriptions d'applications, Nouvelle inscription.
+2. Types de comptes : comptes de n'importe quel annuaire organisationnel et comptes Microsoft personnels, si `MS_OAUTH_TENANT` vaut `common`.
+3. URI de redirection, plateforme Web :
+
+   - `https://toitures-compagnons-web-production.up.railway.app/roofer/api/courriel/microsoft/callback`
+   - `https://bricodev.com/roofer/api/courriel/microsoft/callback`
+   - `http://localhost:3000/roofer/api/courriel/microsoft/callback` pour le développement
+
+4. Certificats et secrets, Nouveau secret client. Le copier tout de suite.
+5. Autorisations d'API, Microsoft Graph, autorisations déléguées : `Mail.Read`, `Mail.Send`, `User.Read`, `offline_access`.
+6. Copier l'ID d'application dans `MS_OAUTH_CLIENT_ID`, le secret dans `MS_OAUTH_CLIENT_SECRET`, et le locataire dans `MS_OAUTH_TENANT` (`common` par défaut).
+
+### Clé de chiffrement
+
+`EMAIL_ENCRYPTION_KEY` est une clé de 32 octets, en base64 (`openssl rand -base64 32`) ou en hexadécimal sur 64 caractères. Sans elle, aucune boîte ne peut être enregistrée. La changer rend les jetons déjà enregistrés illisibles : il faut reconnecter la boîte.
+
 ## Déploiement
 
 Le service tourne sur Railway, avec Railpack (`railway.json`). Au démarrage, `npm start` crée les dossiers, lance `prisma migrate deploy`, synchronise le compte couvreur, puis `next start`.
@@ -110,6 +160,12 @@ Le service tourne sur Railway, avec Railpack (`railway.json`). Au démarrage, `n
 | `ROOFER_NAME` | facultatif, nom affiché dans la barre |
 | `GOOGLE_MAPS_API_KEY` | facultatif. Solar API, Geocoding API et Maps Static API, facturation Google Cloud activée |
 | `ROOFER_COMPAGNON_URL` | facultatif, lien http(s) vers Roofer Compagnon |
+| `GOOGLE_OAUTH_CLIENT_ID` | ID client OAuth Web pour Gmail |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | secret du client OAuth Google (jamais dans le dépôt) |
+| `MS_OAUTH_CLIENT_ID` | ID d'application Entra pour Outlook |
+| `MS_OAUTH_CLIENT_SECRET` | secret client Entra (jamais dans le dépôt) |
+| `MS_OAUTH_TENANT` | facultatif, `common` par défaut |
+| `EMAIL_ENCRYPTION_KEY` | 32 octets en base64 ou 64 caractères hexadécimaux |
 
 5. Onglet **Settings**, section **Networking**, cliquer **Generate Domain**.
 6. Redéployer le service une fois le volume et les variables en place (bouton **Deploy** / **Redeploy**), pour que SQLite et les photos soient créés sur `/data` et non sur le disque éphémère.

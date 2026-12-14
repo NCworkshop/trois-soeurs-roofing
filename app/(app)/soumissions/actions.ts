@@ -6,6 +6,8 @@ import { formatMoney } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n";
 import { jobTypeLabel } from "@/lib/labels";
+import { MailFailure } from "@/lib/mail/errors";
+import { sendMailboxMessage } from "@/lib/mail/sync";
 import { prisma } from "@/lib/prisma";
 import { validEmail } from "@/lib/postal";
 
@@ -35,18 +37,45 @@ export async function sendQuote(_prev: QuoteFormState, formData: FormData): Prom
   const { job } = submission;
   const amount =
     submission.pretaxCents == null ? t("quote.pending") : formatMoney(submission.pretaxCents, locale);
+  const subject = `${t("quote.title")} — ${job.client.name}`;
+  const body = [
+    t("quote.title"),
+    `${t("jobs.chooseClient")}: ${job.client.name}`,
+    `${t("quote.worksite")}: ${job.address.street}, ${job.address.city} ${job.address.postalCode}`,
+    `${t("jobs.type")}: ${jobTypeLabel(job.type, t)}`,
+    `${t("quote.scope")}: ${job.description}`,
+    `${t("quote.pretax")}: ${amount}`,
+  ].join("\n");
+  let via: "account" | "stub";
 
-  console.log(
-    [
-      "Soumission à envoyer",
-      `À : ${email}`,
-      `Client : ${job.client.name}`,
-      `Adresse : ${job.address.street}, ${job.address.city} ${job.address.postalCode}`,
-      `Type : ${jobTypeLabel(job.type, t)}`,
-      `Portée : ${job.description}`,
-      `Montant hors taxes : ${amount}`,
-    ].join("\n"),
-  );
+  try {
+    via = await sendMailboxMessage({
+      to: email,
+      subject,
+      text: body,
+      pdfUrl: submission.pdfUrl,
+      clientId: job.clientId,
+      jobId: job.id,
+      submissionId: submission.id,
+    });
+  } catch (error) {
+    if (error instanceof MailFailure) return { error: "mail.sendFailed" };
+    return { error: "mail.sendFailed" };
+  }
+
+  if (via === "stub") {
+    console.log(
+      [
+        "Soumission à envoyer (aucune boîte connectée)",
+        `À : ${email}`,
+        `Client : ${job.client.name}`,
+        `Adresse : ${job.address.street}, ${job.address.city} ${job.address.postalCode}`,
+        `Type : ${jobTypeLabel(job.type, t)}`,
+        `Portée : ${job.description}`,
+        `Montant hors taxes : ${amount}`,
+      ].join("\n"),
+    );
+  }
 
   const nextStatus = job.status === "DRAFT" || job.status === "SUBMITTED" ? "SENT" : job.status;
 
@@ -61,5 +90,5 @@ export async function sendQuote(_prev: QuoteFormState, formData: FormData): Prom
     }),
   ]);
 
-  redirect(`/chantiers/${job.id}?envoye=1`);
+  redirect(`/chantiers/${job.id}?envoye=1${via === "stub" ? "&courriel=manuel" : ""}`);
 }

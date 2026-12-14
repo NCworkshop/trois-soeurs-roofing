@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { setLocale } from "@/app/(app)/reglages/actions";
+import { MailSettings } from "@/components/mail-settings";
 import { PricingForm } from "@/components/pricing-form";
 import { SettingsForm } from "@/components/settings-form";
 import { getI18n } from "@/lib/i18n/server";
+import { encryptionReady, googleReady, microsoftReady } from "@/lib/mail/env";
+import { syncMailboxIfStale } from "@/lib/mail/sync";
+import { mailAccountView } from "@/lib/mail/store";
 import { deferToRequest } from "@/lib/request";
 import { getSettings } from "@/lib/settings";
 
@@ -11,11 +15,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("settings.title") };
 }
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ langue?: string }> }) {
+const notices = ["ok", "annule", "erreur", "cle", "google", "microsoft"] as const;
+
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ langue?: string; courriel?: string }>;
+}) {
   await deferToRequest();
   const { t, locale } = await getI18n();
+  await syncMailboxIfStale();
   const settings = await getSettings();
+  const account = await mailAccountView();
   const query = await searchParams;
+  const notice = notices.find((item) => item === query.courriel) ?? null;
 
   return (
     <main>
@@ -42,6 +55,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </button>
         </form>
       </section>
+      <MailSettings
+        account={account}
+        encryptionReady={encryptionReady()}
+        googleReady={googleReady()}
+        microsoftReady={microsoftReady()}
+        notice={notice}
+      />
       <section className="mt-12">
         <p className="text-ink-soft">{t("settings.intro")}</p>
         <SettingsForm
