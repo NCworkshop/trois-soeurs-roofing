@@ -50,5 +50,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // The negative-lookahead matcher does not cover "/" on its own.
-  matcher: ["/", "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png).*)"],
+  matcher: ["/", "/((?!_next/static|_next/image|.*(?:favicon(?:-16|-32)?\\.(?:ico|svg|png)|apple-touch-icon\\.png|apple-icon\\.png|icon\\.svg)).*)"],
 };
