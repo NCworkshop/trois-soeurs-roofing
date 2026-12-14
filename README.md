@@ -1,4 +1,4 @@
-# Trois Sœurs Compagnons
+# Toitures Compagnons
 
 Tableau de bord de toiture, en français. Cette version met en place l'application Next.js et la base SQLite : clients, adresses, chantiers et soumissions. L'authentification, le menu et les formulaires viendront ensuite.
 

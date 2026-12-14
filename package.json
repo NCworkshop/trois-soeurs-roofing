@@ -2,7 +2,7 @@
   "name": "trois-soeurs-roofing",
   "version": "0.1.0",
   "private": true,
-  "description": "Tableau de bord de toiture de Trois Sœurs Compagnons.",
+  "description": "Tableau de bord de toiture de Toitures Compagnons.",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",

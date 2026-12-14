@@ -1,11 +1,11 @@
 export const fr = {
   meta: {
-    title: "Trois Sœurs Compagnons",
+    title: "Toitures Compagnons",
     description:
-      "Tableau de bord de toiture de Trois Sœurs Compagnons, au Québec.",
+      "Tableau de bord de toiture de Toitures Compagnons, au Québec.",
   },
   landing: {
-    brand: "Trois Sœurs Compagnons",
+    brand: "Toitures Compagnons",
     kicker: "Couvreurs",
     title: "Tableau de bord de toiture",
     body: "Les dossiers de chantier, les clients et les soumissions seront suivis ici.",

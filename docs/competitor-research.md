@@ -1,4 +1,4 @@
-# Competitor research — Trois Sœurs Compagnons
+# Competitor research — Toitures Compagnons
 
 Checked 14 December 2026 from public product, pricing, help, and partner pages. No accounts were opened and no prices were taken from review roundups unless a vendor page failed to publish one, in which case the figure is marked unverified. Vendor marketing pages describe what the vendor claims; they were not clicked through as a logged-in product.
 
