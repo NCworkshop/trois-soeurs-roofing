@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
-import { formatDateTime } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { formatDateTime, formatMoney } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { deferToRequest } from "@/lib/request";
 
-export const metadata: Metadata = {
-  title: t("nav.quotes"),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("nav.quotes") };
+}
 
 export default async function QuotesPage() {
   await deferToRequest();
+  const { t, locale } = await getI18n();
   const submissions = await prisma.submission.findMany({
     orderBy: { createdAt: "desc" },
     include: { job: { include: { client: true } } },
@@ -29,7 +31,10 @@ export default async function QuotesPage() {
               <Link href={`/soumissions/${submission.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-paper">
                 <span>
                   <span className="font-medium">{submission.job.client.name}</span>
-                  <span className="mt-1 block text-sm text-ink-soft">{formatDateTime(submission.createdAt)}</span>
+                  <span className="mt-1 block text-sm text-ink-soft">
+                    {formatDateTime(submission.createdAt, locale)}
+                    {submission.pretaxCents == null ? "" : ` · ${formatMoney(submission.pretaxCents, locale)}`}
+                  </span>
                 </span>
                 <StatusBadge status={submission.job.status} />
               </Link>

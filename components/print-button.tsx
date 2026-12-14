@@ -1,8 +1,9 @@
 "use client";
 
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 
 export function PrintButton() {
+  const t = useT();
   return (
     <button
       type="button"

@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { t } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n/server";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { t } = await getI18n();
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6 py-16">
       <h1 className="text-4xl font-semibold tracking-tight">{t("notFound.title")}</h1>

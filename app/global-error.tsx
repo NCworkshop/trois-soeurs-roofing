@@ -1,7 +1,16 @@
 "use client";
 
-import { htmlLang, t } from "@/lib/i18n";
+import { useState } from "react";
+import { LOCALE_COOKIE, htmlLangFor, parseLocale } from "@/lib/i18n";
+import { translate } from "@/lib/i18n/translate";
 import "./globals.css";
+
+function localeFromCookie(): ReturnType<typeof parseLocale> {
+  if (typeof document === "undefined") return "fr";
+
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=(fr|en)(?:;|$)`));
+  return parseLocale(match?.[1]);
+}
 
 export default function GlobalError({
   reset,
@@ -9,8 +18,11 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [locale] = useState(localeFromCookie);
+  const t = (key: "error.title" | "error.body" | "error.retry") => translate(locale, key);
+
   return (
-    <html lang={htmlLang}>
+    <html lang={htmlLangFor(locale)}>
       <body className="bg-paper font-sans text-ink antialiased">
         <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6 py-16">
           <h1 className="text-4xl font-semibold tracking-tight">{t("error.title")}</h1>

@@ -88,15 +88,24 @@ model JobPhoto {
 }
 
 /// A soumission prepared from a job. sentAt stays empty until the email stub runs.
+/// Measurement, answers, summary and lines are JSON text. SQLite has no JSON type.
+/// mode is "" for a legacy quote, or "automatic" once the calculator starts.
 model Submission {
-  id        String    @id @default(cuid())
-  jobId     String
-  job       Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  sentAt    DateTime?
-  emailTo   String?
-  pdfUrl    String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id               String    @id @default(cuid())
+  jobId            String
+  job              Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  sentAt           DateTime?
+  emailTo          String?
+  pdfUrl           String?
+  mode             String    @default("")
+  measurementJson  String    @default("{}")
+  answersJson      String    @default("{}")
+  summaryJson      String    @default("{}")
+  linesJson        String    @default("[]")
+  marginPercent    Float     @default(0)
+  pretaxCents      Int?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@index([jobId])
 }
@@ -105,10 +114,11 @@ model Submission {
 model CompanySettings {
   id        String   @id @default("default")
   name      String
-  rbqNumber String   @default("")
-  tpsNumber String   @default("")
-  tvqNumber String   @default("")
-  createdAt DateTime @default(now())
+  rbqNumber   String   @default("")
+  tpsNumber   String   @default("")
+  tvqNumber   String   @default("")
+  pricingJson String   @default("")
+  createdAt   DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 

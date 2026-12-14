@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { statusLabel } from "@/lib/labels";
-import { t } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { deferToRequest } from "@/lib/request";
 
 const statuses = ["DRAFT", "SUBMITTED", "SENT", "WON", "LOST"] as const;
 
-export const metadata: Metadata = {
-  title: t("dashboard.title"),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("dashboard.title") };
+}
 
 export default async function DashboardPage() {
   await deferToRequest();
+  const { t } = await getI18n();
   const user = await requireUser();
   const grouped = await prisma.job.groupBy({
     by: ["status"],
@@ -36,7 +38,7 @@ export default async function DashboardPage() {
           {statuses.map((status) => (
             <li key={status} className="rounded-md border border-line bg-card px-3 py-3">
               <p className="text-2xl font-semibold">{counts.get(status) ?? 0}</p>
-              <p className="text-sm text-ink-soft">{statusLabel(status)}</p>
+              <p className="text-sm text-ink-soft">{statusLabel(status, t)}</p>
             </li>
           ))}
         </ul>
@@ -52,7 +54,7 @@ export default async function DashboardPage() {
                 <Link href={`/chantiers/${job.id}`} className="block px-4 py-3 hover:bg-paper">
                   <span className="font-medium">{job.client.name}</span>
                   <span className="mt-1 block text-sm text-ink-soft">
-                    {job.address.city} · {statusLabel(job.status)}
+                    {job.address.city} · {statusLabel(job.status, t)}
                   </span>
                 </Link>
               </li>

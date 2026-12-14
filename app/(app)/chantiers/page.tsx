@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
 import { jobTypeLabel, priorityLabel, priorityRank } from "@/lib/labels";
-import { t } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { deferToRequest } from "@/lib/request";
 
 const statuses = ["DRAFT", "SUBMITTED", "SENT", "WON", "LOST"] as const;
 
-export const metadata: Metadata = {
-  title: t("nav.jobs"),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("nav.jobs") };
+}
 
 function hrefFor(statut: string | undefined, tri: string): string {
   const params = new URLSearchParams();
@@ -28,6 +29,7 @@ export default async function JobsPage({
   searchParams: Promise<{ statut?: string; tri?: string }>;
 }) {
   await deferToRequest();
+  const { t } = await getI18n();
   const query = await searchParams;
   const statut = statuses.find((status) => status === query.statut);
   const tri = query.tri === "recent" ? "recent" : "priorite";
@@ -86,8 +88,8 @@ export default async function JobsPage({
                   </span>
                   <span className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                     <StatusBadge status={job.status} />
-                    <span>{jobTypeLabel(job.type)}</span>
-                    <span className="text-ink-soft">{priorityLabel(job.priority)}</span>
+                    <span>{jobTypeLabel(job.type, t)}</span>
+                    <span className="text-ink-soft">{priorityLabel(job.priority, t)}</span>
                   </span>
                 </Link>
               </li>
@@ -115,8 +117,8 @@ export default async function JobsPage({
                     <td className="px-4 py-3">
                       {job.address.street}, {job.address.city}
                     </td>
-                    <td className="px-4 py-3">{jobTypeLabel(job.type)}</td>
-                    <td className="px-4 py-3">{priorityLabel(job.priority)}</td>
+                    <td className="px-4 py-3">{jobTypeLabel(job.type, t)}</td>
+                    <td className="px-4 py-3">{priorityLabel(job.priority, t)}</td>
                     <td className="px-4 py-3">
                       <StatusBadge status={job.status} />
                     </td>

@@ -11,12 +11,26 @@
   --color-card: #fffdf8;
 }
 
+.leaflet-container img {
+  max-width: none !important;
+  max-height: none !important;
+}
+
 @media print {
-  .no-print {
+  .no-print,
+  .screen-only {
     display: none !important;
+  }
+
+  .print-only {
+    display: inline !important;
   }
 
   body {
     background: white;
   }
+}
+
+.print-only {
+  display: none;
 }

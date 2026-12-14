@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { createJobAction } from "@/app/(app)/chantiers/actions";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 
 const fieldClass =
   "mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
@@ -14,6 +14,7 @@ const jobTypes = ["ROOF_REPAIR", "REPLACEMENT", "INSPECTION"] as const;
 const priorities = ["LOW", "NORMAL", "HIGH", "URGENT"] as const;
 
 export function JobForm({ clients }: { clients: ClientOption[] }) {
+  const t = useT();
   const [state, action, pending] = useActionState(createJobAction, null);
   const [mode, setMode] = useState<"existing" | "new">(clients.length > 0 ? "existing" : "new");
   const [clientId, setClientId] = useState(clients[0]?.id ?? "");
@@ -246,6 +247,8 @@ function AddressFields({
   fields: { street: string; city: string; postalCode: string };
   setField: (name: "street" | "city" | "postalCode", value: string) => void;
 }) {
+  const t = useT();
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="block text-sm font-medium sm:col-span-2">

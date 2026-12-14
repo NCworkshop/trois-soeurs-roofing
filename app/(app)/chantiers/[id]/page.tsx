@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/status-badge";
-import { generateQuote } from "@/app/(app)/soumissions/actions";
 import { withBasePath } from "@/lib/base-path";
 import { formatDateTime } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { jobTypeLabel, priorityLabel } from "@/lib/labels";
-import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { deferToRequest } from "@/lib/request";
 
-export const metadata: Metadata = {
-  title: t("jobs.detail"),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("jobs.detail") };
+}
 
 function photoSrc(photo: { id: string; url: string }): string {
   if (photo.url.startsWith("local/")) {
@@ -30,6 +30,7 @@ export default async function JobDetailPage({
   searchParams: Promise<{ envoye?: string }>;
 }) {
   await deferToRequest();
+  const { t, locale } = await getI18n();
   const { id } = await params;
   const query = await searchParams;
   const job = await prisma.job.findUnique({
@@ -59,16 +60,15 @@ export default async function JobDetailPage({
           {t("quote.sent")}
         </p>
       ) : null}
-      <form action={generateQuote} className="mt-6">
-        <input type="hidden" name="jobId" value={job.id} />
-        <button type="submit" className="rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
+      <p className="mt-6">
+        <Link href={`/chantiers/${job.id}/soumission`} className="inline-block rounded-md bg-copper px-4 py-2 text-sm font-semibold text-white">
           {t("quote.generate")}
-        </button>
-      </form>
+        </Link>
+      </p>
       <dl className="mt-8 grid gap-4 sm:grid-cols-2">
         <Item label={t("jobs.columnAddress")} value={`${job.address.street}, ${job.address.city} ${job.address.postalCode}`} />
-        <Item label={t("jobs.type")} value={jobTypeLabel(job.type)} />
-        <Item label={t("jobs.priority")} value={priorityLabel(job.priority)} />
+        <Item label={t("jobs.type")} value={jobTypeLabel(job.type, t)} />
+        <Item label={t("jobs.priority")} value={priorityLabel(job.priority, t)} />
         <Item label={t("jobs.phone")} value={job.client.phone} />
         <Item label={t("jobs.email")} value={job.client.email} />
       </dl>
@@ -88,7 +88,7 @@ export default async function JobDetailPage({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photoSrc(photo)} alt={t("photos.alt")} className="aspect-[4/3] w-full object-cover" />
                 <p className="px-3 py-2 text-sm text-ink-soft">
-                  {t("jobs.uploaded")} {formatDateTime(photo.createdAt)}
+                  {t("jobs.uploaded")} {formatDateTime(photo.createdAt, locale)}
                 </p>
               </li>
             ))}

@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveSettings } from "@/app/(app)/soumissions/actions";
-import { t } from "@/lib/i18n";
+import { saveSettings } from "@/app/(app)/reglages/actions";
+import { useT } from "@/lib/i18n/client";
 
 const fieldClass =
   "mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
@@ -18,6 +18,7 @@ export function SettingsForm({
   tpsNumber: string;
   tvqNumber: string;
 }) {
+  const t = useT();
   const [state, action, pending] = useActionState(saveSettings, null);
   const [company, setCompany] = useState(name);
   const [rbq, setRbq] = useState(rbqNumber);
